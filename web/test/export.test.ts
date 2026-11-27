@@ -36,6 +36,7 @@ const storm = (clouds: Cloud[]): Storm => ({
     selectedWords: 0,
     placedWords: 0,
     sharedOffset: { mean: 0, max: 0 },
+    orderFlips: 0,
     overlap: { pairs: 0, maxDepth: 0 },
     fill: { mean: 0, min: 0 },
     millis: 0,

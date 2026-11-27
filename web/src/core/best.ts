@@ -14,7 +14,8 @@ export interface BestOptions {
 /**
  * How good a layout looks, for `bestStorm`: how much of the frame its words fill, on average and in
  * its emptiest cloud (compact clouds with little white space), minus how far shared words stray
- * from lining up (straying 10% of the frame's width on average costs 0.1), and minus heavy
+ * from lining up (straying 10% of the frame's width on average costs 0.1), minus how often shared
+ * words swap places between clouds (3 × `orderFlips`, so 5% of pairs flipping costs 0.15), and minus heavy
  * penalties for words left out and for a layout that didn't settle.
  */
 export function defaultScore(s: Storm): number {
@@ -23,6 +24,7 @@ export function defaultScore(s: Storm): number {
     s.stats.fill.mean +
     s.stats.fill.min -
     s.stats.sharedOffset.mean / Math.max(1, s.width) -
+    3 * s.stats.orderFlips -
     2 * skipped -
     (s.stats.forceConverged ? 0 : 1)
   );

@@ -232,6 +232,14 @@ export interface StormStats {
    */
   sharedOffset: { mean: number; max: number };
   /**
+   * How often shared words swap places between clouds, 0–1: over every pair of words two clouds
+   * share and every pair of such clouds, the share of cases where one word is left of (or above)
+   * the other in one cloud and right of (or below) it in the other. Pairs within 10 px of each
+   * other on an axis, in either cloud, have no clear order there and are left out. Lower keeps the
+   * clouds' shapes more alike; 0 when there are no shared words.
+   */
+  orderFlips: number;
+  /**
    * Overlaps the force phase left behind. Shared words in a storm are the only words moved without
    * a collision check, so they're the only ones that can overlap: `pairs` of shared words in one
    * cloud whose boxes intersect, and the deepest such overlap, in px of the output frame. Always 0
@@ -480,6 +488,7 @@ export function generateStorm(
       selectedWords,
       placedWords: result.reduce((n, c) => n + c.words.length, 0),
       sharedOffset: sharedOffset(result),
+      orderFlips: orderFlips(result),
       overlap: coordinated ? sharedOverlap(result) : { pairs: 0, maxDepth: 0 },
       fill: fill(result),
       millis: Date.now() - start,
@@ -1083,6 +1092,32 @@ class Layout {
         }),
     }));
   }
+}
+
+/** See `StormStats.orderFlips`. */
+export function orderFlips(clouds: Cloud[]): number {
+  const mids = clouds.map((c) => new Map(c.words.map((w) => [w.text, { x: w.x + w.width / 2, y: w.y + w.height / 2 }])));
+  let n = 0;
+  let flips = 0;
+  for (let i = 0; i < mids.length; i++) {
+    for (let j = i + 1; j < mids.length; j++) {
+      const both = [...mids[i].keys()].filter((t) => mids[j].has(t));
+      for (let a = 0; a < both.length; a++) {
+        for (let b = a + 1; b < both.length; b++) {
+          const [p, q] = [mids[i].get(both[a])!, mids[i].get(both[b])!];
+          const [r, t] = [mids[j].get(both[a])!, mids[j].get(both[b])!];
+          for (const k of ['x', 'y'] as const) {
+            const d1 = p[k] - q[k];
+            const d2 = r[k] - t[k];
+            if (Math.abs(d1) < 10 || Math.abs(d2) < 10) continue;
+            n++;
+            if (Math.sign(d1) !== Math.sign(d2)) flips++;
+          }
+        }
+      }
+    }
+  }
+  return n ? flips / n : 0;
 }
 
 /** See `StormStats.sharedOffset`. */
