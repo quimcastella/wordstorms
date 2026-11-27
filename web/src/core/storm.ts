@@ -864,10 +864,11 @@ class Layout {
             const r = rect(w);
             for (const o of overlaps[c].get(w) ?? []) {
               const [dx, dy] = minAxisPush(r, rect(o), w.text < o.text ? 1 : -1);
-              // Heavier (bigger) words give way less, so they keep the middle.
+              // Heavier (bigger) words give way less, so they keep the middle. The 1.5 power
+              // centres big words more than 1 does; 2 costs too much alignment, 3 stops settling.
               const aw = sizeOf.get(w)!.w * sizeOf.get(w)!.h;
               const ao = sizeOf.get(o)!.w * sizeOf.get(o)!.h;
-              const give = (2 * ao) / (aw + ao);
+              const give = (2 * ao ** 1.5) / (aw ** 1.5 + ao ** 1.5);
               sx -= 0.1 * overEps * give * dx;
               sy -= 0.1 * overEps * give * dy;
             }
