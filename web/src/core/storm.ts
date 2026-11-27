@@ -848,10 +848,59 @@ class Layout {
     const move = (overEps: number, sameEps: number, compEps: number) => {
       stress();
       let gradient = 0;
+      const mid = (w: WordState) => {
+        const s = sizeOf.get(w)!;
+        return { x: w.x + s.w / 2, y: w.y + s.h / 2 };
+      };
       for (let c = 0; c < D; c++) {
+        // Relative order: where two shared words sit in the opposite order (left/right,
+        // above/below) to the one most other clouds agree on, pull them back toward it.
+        // It rides on the same-word weight, so it is off in the last, overlap-only stage.
+        const ord = new Map<WordState, { x: number; y: number }>();
+        {
+          const ws = shared[c];
+          const mids = ws.map(mid);
+          const twin = ws.map((w) => new Map(w.entry.words.filter((o) => o.cloud !== c && o.placed).map((o) => [o.cloud, o])));
+          for (let a = 0; a < ws.length; a++) {
+            for (let b = a + 1; b < ws.length; b++) {
+              let vx = 0;
+              let vy = 0;
+              for (const [o, ta] of twin[a]) {
+                const tb = twin[b].get(o);
+                if (!tb) continue;
+                const pa = mid(ta);
+                const pb = mid(tb);
+                vx += Math.sign(pa.x - pb.x);
+                vy += Math.sign(pa.y - pb.y);
+              }
+              const dx = mids[a].x - mids[b].x;
+              const dy = mids[a].y - mids[b].y;
+              const fa = ord.get(ws[a]) ?? { x: 0, y: 0 };
+              const fb = ord.get(ws[b]) ?? { x: 0, y: 0 };
+              // Wrong side on an axis the others agree on: the gap there, to close (and cross).
+              if (vx !== 0 && Math.sign(dx) !== Math.sign(vx)) {
+                const g = dx - Math.sign(vx) * 4;
+                fa.x += g / 2;
+                fb.x -= g / 2;
+              }
+              if (vy !== 0 && Math.sign(dy) !== Math.sign(vy)) {
+                const g = dy - Math.sign(vy) * 4;
+                fa.y += g / 2;
+                fb.y -= g / 2;
+              }
+              ord.set(ws[a], fa);
+              ord.set(ws[b], fb);
+            }
+          }
+        }
         const next = shared[c].map((w) => {
           let sx = 0;
           let sy = 0;
+          const f = ord.get(w);
+          if (f) {
+            sx += 0.015 * Math.min(1, sameEps) * f.x;
+            sy += 0.015 * Math.min(1, sameEps) * f.y;
+          }
           if (sameEps > 0.001) {
             for (const other of w.entry.words) {
               if (other.cloud === c || !other.placed) continue;
@@ -907,13 +956,15 @@ class Layout {
 
     // Stages from the original's Combined algorithm: the weights of the overlap,
     // same-word and compactness forces, and the gradient below which the stage ends.
+    // Unlike the original, stages 5 and 6 keep the same-word force (and with it the
+    // relative-order force) at full weight, so compaction doesn't reshuffle words.
     const schedule: [number, number, number, number][] = [
       [0, 1, 0, 0.2],
       [0.1, 1, 0.5, 0.2],
       [0, 1, 0, 0.2],
       [1, 1, 0.5, 0.2],
-      [1, 0.1, 0.5, 0.2],
-      [1, 0, 0.9, 0.1001],
+      [1, 1, 0.5, 0.2],
+      [1, 1, 0.9, 0.1001],
       [10, 0, 0, 0.01],
     ];
     // Where phase 1 left the words: overlap-free, if less well aligned. See the end.
