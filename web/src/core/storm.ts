@@ -750,7 +750,8 @@ class Layout {
       passes++;
       this.pass(shared, field, (w, g) => {
         const avg = average(w.entry);
-        return avg ?? clump(rng, 0.2, field, g);
+        // The first pass places words largest first from near the center.
+        return avg ?? clump(rng, 0.05, field, g);
       });
       if (tol < 0 || passes >= this.opts.maxIterations) break;
       let notConverged = 0;
@@ -839,6 +840,9 @@ class Layout {
         }
       }
     };
+    const meanArea = shared.map((ws) =>
+      ws.length ? ws.reduce((s, w) => s + sizeOf.get(w)!.w * sizeOf.get(w)!.h, 0) / ws.length : 1,
+    );
     let overlaps: Map<WordState, WordState[]>[] = shared.map(() => new Map());
 
     const move = (overEps: number, sameEps: number, compEps: number) => {
@@ -865,12 +869,16 @@ class Layout {
             }
           }
           if (compEps > 0.001) {
-            let cx = w.x - center.x;
-            let cy = w.y - center.y;
+            // Pull the word's middle, not its top-left corner, toward the center.
+            const size = sizeOf.get(w)!;
+            let cx = w.x + size.w / 2 - center.x;
+            let cy = w.y + size.h / 2 - center.y;
             const len = Math.hypot(cx, cy);
             if (len > 1) [cx, cy] = [cx / len, cy / len];
-            sx += 0.1 * compEps * cx;
-            sy += 0.1 * compEps * cy;
+            // Bigger words pull harder, so they take the middle and push small ones out.
+            const pull = 0.1 * compEps * Math.sqrt((size.w * size.h) / meanArea[c]);
+            sx += pull * cx;
+            sy += pull * cy;
           }
           const len = Math.hypot(sx, sy);
           if (len > 30) [sx, sy] = [(sx / len) * 30, (sy / len) * 30];
@@ -941,9 +949,11 @@ class Layout {
       const board = new Board(field.width, field.height);
       for (const w of ws) board.add(this.glyph(w).mask, w.x, w.y);
       const rng = createRng(this.opts.seed);
+      // Largest first (words come sorted by weight), each spiralling out from near the center,
+      // so big words take the middle and small ones fill the gaps around them.
       for (const w of unique[c]) {
         const g = this.glyph(w);
-        const p = spiralPlace(clump(rng, 0.4, field, g), g, g.mask, board, null);
+        const p = spiralPlace(clump(rng, 0.05, field, g), g, g.mask, board, null);
         if (!p) continue;
         board.add(g.mask, p.x, p.y);
         w.x = p.x;
