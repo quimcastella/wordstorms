@@ -90,3 +90,28 @@ export function maskFromAlpha(
   }
   return dilate(mask);
 }
+
+/**
+ * A glyph with `px` more room on its left and right and `py` above and below: the box grows,
+ * the text origin moves with it, and the ink mask spreads by the same amounts, so neighbors
+ * keep that distance. The mask keeps its offset, since the box's top-left moved by (−px, −py).
+ */
+export function padGlyph(g: Glyph, px: number, py: number): Glyph {
+  if (px <= 0 && py <= 0) return g;
+  const src = g.mask;
+  const wide = createMask(src.width + 2 * px, src.height, src.offsetX, src.offsetY);
+  for (let y = 0; y < src.height; y++) {
+    for (let x = 0; x < src.width; x++) {
+      if (!getPixel(src, x, y)) continue;
+      for (let k = 0; k <= 2 * px; k++) setPixel(wide, x + k, y);
+    }
+  }
+  const out = createMask(wide.width, src.height + 2 * py, src.offsetX, src.offsetY);
+  for (let y = 0; y < wide.height; y++) {
+    for (let x = 0; x < wide.width; x++) {
+      if (!getPixel(wide, x, y)) continue;
+      for (let k = 0; k <= 2 * py; k++) setPixel(out, x, y + k);
+    }
+  }
+  return { width: g.width + 2 * px, height: g.height + 2 * py, originX: g.originX + px, originY: g.originY + py, mask: out };
+}

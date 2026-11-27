@@ -27,6 +27,7 @@ const storm = (clouds: Cloud[]): Storm => ({
   height: 480,
   background: '#ffffff',
   clouds,
+  legend: [],
   stats: {
     passes: 1,
     forceIterations: 0,
@@ -36,6 +37,7 @@ const storm = (clouds: Cloud[]): Storm => ({
     placedWords: 0,
     sharedOffset: { mean: 0, max: 0 },
     overlap: { pairs: 0, maxDepth: 0 },
+    fill: { mean: 0, min: 0 },
     millis: 0,
   },
   options: DEFAULT_OPTIONS,

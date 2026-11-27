@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mergeDocs } from '../src/app/documents.ts';
+import { docSize, mergeDocs, weightsDoc } from '../src/app/documents.ts';
 
 const doc = (name: string, text = name) => ({ name, text });
 
@@ -24,5 +24,23 @@ describe('mergeDocs', () => {
 
   it('sorts by name with numbers in order', () => {
     expect(mergeDocs([doc('Text 10')], [doc('Text 2'), doc('Alpha')]).map((d) => d.name)).toEqual(['Alpha', 'Text 2', 'Text 10']);
+  });
+});
+
+describe('word-weight documents', () => {
+  it('treats the same weights under the same name as one document', () => {
+    const a = { name: 'A', words: { x: 1, y: 2 } };
+    expect(mergeDocs([a], [{ name: 'A', words: { x: 1, y: 2 } }])).toEqual([a]);
+    expect(mergeDocs([a], [{ name: 'A', words: { x: 3 } }]).map((d) => d.name)).toEqual(['A', 'A (2)']);
+    expect(mergeDocs([a], [{ name: 'A', text: 'x y' }]).map((d) => d.name)).toEqual(['A', 'A (2)']);
+  });
+
+  it('reads .json word weights and sizes them for the list', () => {
+    const d = weightsDoc('survey', '{"economy": 45, "health": 18}');
+    expect(d).toEqual({ name: 'survey', words: { economy: 45, health: 18 } });
+    expect(docSize(d)).toBe('2 weighted words');
+    expect(docSize({ name: 't', text: 'one two three' })).toBe('3 words');
+    expect(() => weightsDoc('bad', '[1, 2]')).toThrow(/word weights/);
+    expect(() => weightsDoc('bad', '{oops')).toThrow(/valid JSON/);
   });
 });

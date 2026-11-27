@@ -17,6 +17,29 @@ Changes to the `wordstorms` npm package: the command line and the library.
 
 - `tieBreak` option (`keyness` or `alphabetical`) and `--tie-break` on the
   command line.
+- **Data that isn't text.** A `.csv` with a row per cloud and word
+  (`cloud,word,weight,category,color`) makes a whole storm, on the command
+  line and on the site; `docsFromCsv` and `tableToDocs` in the library. Without
+  a weight column every row counts 1.
+- **Color by meaning.** `colorBy: 'category'` colors words by `categories`
+  (word → category), with `categoryColors` for chosen colors, and
+  `colorBy: 'peak'` by the cloud a word is most prominent in. `storm.legend`
+  says what the colors mean. `--color` on the command line, "Color words by"
+  on the site.
+- Your own palettes: `palette: { background, colors }`, or `--colors` and
+  `--background`.
+- `wordPadding` (`--padding`): room around every word, so neighbors don't
+  run together.
+- `stats.fill`, how much of the frame the words fill, and `bestStorm`
+  (`--tries`), which tries several seeds and keeps the most compact,
+  best-aligned layout.
+- Posters: every cloud on one picture with its name and note, a legend and a
+  title (`layoutPoster`, `posterToSvg`, `drawPoster`, `posterToPng`;
+  `--format poster`; a Poster download on the site). Documents take an
+  optional `note`.
+- `registerFont` in `wordstorms/node`, and `--font-file` on the command line.
+- `shares` and `aboveAverage`, for turning counts and ratings into storms
+  that compare well.
 
 ### Fixed
 

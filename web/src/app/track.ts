@@ -19,7 +19,7 @@ export type Events = {
   'Setting Change': { setting: string; value?: string };
   /** A word clicked to pin it in every cloud. */
   'Word Pin': Record<string, never>;
-  'Download': { format: 'svg' | 'png' | 'json'; from: From; documents: string };
+  'Download': { format: 'svg' | 'png' | 'json' | 'poster'; from: From; documents: string };
   'Copy BibTeX': Record<string, never>;
   /** Plausible's standard name for outbound link clicks. */
   'Outbound Link: Click': { url: string };

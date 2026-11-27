@@ -116,10 +116,10 @@
           <section>
             <h2><span class="step">1</span>Documents</h2>
             <label class="drop" id="drop">
-              <input type="file" id="files" multiple accept=".txt,.md,text/plain" />
+              <input type="file" id="files" multiple accept=".txt,.md,.csv,.tsv,.json,text/plain,text/csv,application/json" />
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4.5 4.5M12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <strong>Drop text files</strong>
-              <span>or click to browse · one cloud per file</span>
+              <span>or click to browse · one cloud per file, or one .csv with a row per word</span>
             </label>
             <details class="more paste" id="paste">
               <summary>Or paste text</summary>
@@ -174,6 +174,18 @@
             <fieldset class="palettes" id="palettes">
               <legend>Colors</legend>
             </fieldset>
+            <div class="field">
+              <span>Color words by</span>
+              <div class="segmented" role="radiogroup" aria-label="Color words by">
+                <input type="radio" name="colorBy" id="color-r" value="random" checked />
+                <label for="color-r">Palette</label>
+                <input type="radio" name="colorBy" id="color-c" value="category" />
+                <label for="color-c">Category</label>
+                <input type="radio" name="colorBy" id="color-p" value="peak" />
+                <label for="color-p">Peak cloud</label>
+              </div>
+              <p class="hint" id="colorhint"></p>
+            </div>
             <fieldset class="fonts" id="fonts">
               <legend>Font</legend>
             </fieldset>
@@ -257,6 +269,7 @@
             <div class="btn-group">
               <button type="button" id="dlSvg" title="One SVG per cloud, in a .zip">SVG</button>
               <button type="button" id="dlPng" title="One PNG per cloud, in a .zip">PNG</button>
+              <button type="button" id="dlPoster" title="Every cloud on one picture, with names and the legend">Poster</button>
               <button type="button" id="dlJson" title="The position, size, color and angle of every word">JSON</button>
             </div>
           </div>
@@ -266,6 +279,7 @@
           <button type="button" id="unpin" class="linkish" hidden>Unpin</button>
         </div>
         <div id="grid" class="grid"></div>
+        <div id="legend" class="legend" hidden></div>
         <div id="empty" class="empty" hidden>
           <div class="bigdrop" id="bigdrop">
             <div class="ghosts" aria-hidden="true">

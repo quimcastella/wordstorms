@@ -1,6 +1,7 @@
 // Public API of the Word Storms library: the layout, measuring text with a
 // canvas, and drawing as SVG, HTML or on a canvas. Nothing here needs Node.js
 // or a DOM; `wordstorms/node` adds a measurer and PNGs for Node.js.
+import { bestStorm as tryLayouts, type BestOptions } from './core/best.ts';
 import { generateStorm as layOut, type Doc, type Progress, type Storm, type StormOptions } from './core/storm.ts';
 import type { GlyphMeasurer } from './core/glyph.ts';
 import { createCanvasMeasurer } from './measure/canvas.ts';
@@ -20,6 +21,20 @@ export function generateStorm(
   return layOut(docs, options, measurer, onProgress);
 }
 
+/**
+ * Makes the storm with several seeds and keeps the most compact, best-aligned layout (see
+ * `defaultScore`), measuring text as `generateStorm` does.
+ */
+export function bestStorm(
+  docs: Doc[],
+  options: Partial<StormOptions> = {},
+  best: BestOptions = {},
+  measurer: GlyphMeasurer = offscreenMeasurer(),
+  onProgress?: Progress,
+): Storm {
+  return tryLayouts(docs, options, measurer, best, onProgress);
+}
+
 function offscreenMeasurer(): GlyphMeasurer {
   if (typeof OffscreenCanvas === 'undefined') {
     throw new Error(
@@ -30,9 +45,14 @@ function offscreenMeasurer(): GlyphMeasurer {
 }
 
 export { resolveOptions, DEFAULT_OPTIONS, PAPER_OPTIONS, MAX_SIZE } from './core/storm.ts';
-export type { Doc, TextDoc, CountsDoc, Storm, Cloud, PlacedWord, StormOptions, StormStats, Mode, Progress } from './core/storm.ts';
-export { PALETTES } from './core/palettes.ts';
-export type { Palette, PaletteName } from './core/palettes.ts';
+export type { Doc, TextDoc, CountsDoc, Storm, Cloud, PlacedWord, LegendEntry, StormOptions, StormStats, Mode, Progress } from './core/storm.ts';
+export { defaultScore } from './core/best.ts';
+export type { BestOptions } from './core/best.ts';
+export { aboveAverage, docsFromCsv, parseCsv, shares, tableToDocs } from './core/data.ts';
+export type { TableColumns, TableDocs } from './core/data.ts';
+export { PALETTES, resolvePalette } from './core/palettes.ts';
+export type { CustomPalette, Palette, PaletteName } from './core/palettes.ts';
+export { colorRamp, contrastRatio } from './core/color.ts';
 export { LANGUAGES } from './core/language.ts';
 export type { Language } from './core/language.ts';
 export type { Morphology, TextCase } from './core/text.ts';
@@ -48,4 +68,6 @@ export { VERSION } from './core/version.ts';
 export { stormToHtml } from './render/html.ts';
 export type { HtmlOptions } from './render/html.ts';
 export { drawCloud } from './render/canvas.ts';
+export { drawPoster, layoutPoster, posterToSvg, stormToPoster } from './render/poster.ts';
+export type { Poster, PosterContext, PosterItem, PosterOptions, PosterSvgOptions } from './render/poster.ts';
 export type { DrawContext } from './render/canvas.ts';

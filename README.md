@@ -39,7 +39,8 @@ differs: Andersen's *Gerda* and *Kay*, Perrault's *ogre* and *Cinderella*.
 ## Quick start
 
 **In a browser:** go to [wordstorms.org](https://wordstorms.org), pick an
-example, or drop in your own `.txt` files or paste text.
+example, or drop in your own `.txt` files, a `.csv` of results (see
+[Data that isn't text](#data-that-isnt-text)) or paste text.
 
 **On the command line**, with [Node.js](https://nodejs.org) 22.18 or newer:
 
@@ -119,7 +120,7 @@ are relative to where you run it.
 | Option | What it does | Default |
 |---|---|---|
 | `-o, --out <dir>` | Where to write the files | `./wordstorm` |
-| `-f, --format <list>` | Any of `svg`, `png`, `html` and `json`, comma-separated. `storm.json` has every word's position in the same frame as the images, plus the version, font and full options used | `svg,png,html` |
+| `-f, --format <list>` | Any of `svg`, `png`, `html`, `json` and `poster`, comma-separated. `storm.json` has every word's position in the same frame as the images, plus the version, font and full options used. `poster` writes `poster.svg` and `poster.png`: every cloud on one picture with its name, a legend for the colors and `--title`, `--subtitle` and `--footnote` | `svg,png,html` |
 | `--separate` | Lay out each cloud on its own, like an ordinary word cloud, instead of as a storm | |
 | `--no-crop` | Keep the full `--size` frame; by default every file is cropped to the words, all to the same frame | |
 | `--scale <n>` | PNG pixels per layout pixel, 0.25–8 | 2 |
@@ -129,18 +130,62 @@ are relative to where you run it.
 | `--vertical <0-1>` | Share of vertical words | 0.29 |
 | `--mark <how>` | Set shared words apart: `none`, `weight` (words in only one cloud are drawn thin) or `warmth` (warm colors for words in several clouds) | `none` |
 | `-p, --palette <name>` | `storm`, `ocean`, `sunset`, `crayon`, `forest`, `midnight`, `parchment`, `ink`, `classic` | `storm` |
+| `--colors <list>` | Your own word colors instead of the palette's, like `"#b3361b,#3f6e2a,#5e3a1c"` | |
+| `--background <color>` | Your own background, like `"#f3e8d0"` | |
+| `--color <how>` | How words get colors: `random`, `category` (from a CSV's category column; the default when there is one) or `peak` (the cloud a word is most prominent in, as a ramp of `--colors` from the first cloud to the last) | `random` |
 | `--font <id>` | `oswald`, `bricolage`, `anton`, `fraunces`, `zilla`, `playfair`, `abril`, `fredoka`, `system` | `oswald` |
+| `--font-file <file>` | A font file (`.ttf`, `.otf`, `.woff`, `.woff2`) instead of `--font`. Repeat it for each weight as `file:weight`, like `--font-file Bold.ttf:700 --font-file Light.ttf:300`: words use the heaviest, and with `--mark weight` unshared words the lightest | |
+| `--padding <em>` | Room around every word, 0–1 of its size, so neighbors don't run together. 0.04 is a thin gap | 0 |
+| `--tries <n>` | Lay the storm out with `n` layout numbers from `--seed` on and keep the most compact, best aligned one; it prints the number to use again | 1 |
 | `--size <WxH>` | Cloud size in pixels | `640x480` |
 | `--language <name>` | `english`, `spanish`, `catalan` or `none`: which common words to leave out and how to clean up word forms. `none` keeps every word as written, single letters included | `english` |
 | `--ignore <words>` | Extra words to leave out, comma-separated | |
 | `-s, --seed <n>` | Layout number; the same number gives the same layout | 123456 |
+| `--title`, `--subtitle`, `--footnote <text>` | Text for the poster | |
+| `--columns <n>` | Clouds per row on the poster | about square |
 | `--example <id>` | Use a built-in example's documents and look instead of files; other options override it | |
 | `-v, --version` | Show the version | |
 
 Folders are read for `.txt` and `.md` files, and each file name becomes its
 cloud's title. To use word counts from your own pipeline, give `.json` files
-like `{"economy": 45, "health": 18}` by name instead. SVGs embed their font, so
-they look the same anywhere.
+like `{"economy": 45, "health": 18}` by name instead, or one `.csv` file with
+every cloud in it (see below). SVGs embed their font, so they look the same
+anywhere.
+
+## Data that isn't text
+
+A storm doesn't need text: any table of words with weights works, like
+survey answers, ingredients by cuisine, technologies by job or names by
+decade. Give it as a `.csv` with a header row and one row per cloud and word:
+
+```csv
+cloud,word,weight,category,color
+South Asian,cumin,0.60,spices,#b3361b
+South Asian,cilantro,0.29,herbs,#3f6e2a
+East Asian,soy sauce,0.54,sauces,#5e3a1c
+East Asian,cilantro,0.12,herbs,#3f6e2a
+```
+
+`weight` is optional: without it every row counts 1, so a file with a row per
+survey answer becomes counts. `category` colors words by kind and adds a
+legend, and `color` sets a category's color. Columns can also be called
+`document` or `group`, `term` or `item`, `count` or `value`, and `kind` or
+`type`, in any order.
+
+```bash
+npx wordstorms cuisines.csv -f poster --title "What the world cooks with" \
+  --font fraunces --background "#f3e8d0" --vertical 0 --padding 0.04 --tries 12
+```
+
+For clouds in an order, like decades, `--color peak` colors each word by the
+cloud where it's most prominent, so each cloud shows which words are its own
+and which it carries over. `--colors` sets the ramp, from the first cloud's
+color to the last.
+
+Ratings need one more step. If every product is scored on the same qualities,
+every cloud has the same words and the clouds look alike. Keep how far each
+product is above the average instead, with `aboveAverage` from the library:
+each cloud then shows what sets that product apart.
 
 ## Use it as a library
 
@@ -174,7 +219,30 @@ In the browser or a web worker, import from `wordstorms`: it has no Node.js
 or DOM dependency and measures text with an `OffscreenCanvas` by default. To
 use a font of your own, load it first and pass a measurer:
 `generateStorm(docs, options, createCanvasMeasurer((w, h) => new OffscreenCanvas(w, h), '"My Font"'))`,
-and give the same font to `cloudToSvg`.
+and give the same font to `cloudToSvg`. In Node.js, `registerFont(files, 'My Font')`
+loads font files for you.
+
+Tables of results and posters, in Node.js:
+
+```ts
+import { readFileSync, writeFileSync } from 'node:fs';
+import { bestStorm, createNodeMeasurer, docsFromCsv, posterToPng, registerFont } from 'wordstorms/node';
+
+registerFont(['Fraunces-800.woff2', 'Fraunces-400.woff2'], 'Fraunces');
+const font = { family: '"Fraunces"', weight: 800, lightWeight: 400 };
+const { docs, categories, categoryColors } = docsFromCsv(readFileSync('cuisines.csv', 'utf8'));
+const storm = bestStorm(
+  docs,
+  {
+    colorBy: 'category', categories, categoryColors,
+    palette: { background: '#f3e8d0', colors: [] },
+    markShared: 'weight', verticalShare: 0, wordPadding: 0.04,
+  },
+  { tries: 12 }, // keep the most compact of 12 layouts
+  createNodeMeasurer(font),
+);
+writeFileSync('poster.png', posterToPng(storm, { font, title: 'What the world cooks with' }));
+```
 
 Every option has a default. [`StormOptions`](web/src/core/storm.ts) documents
 each one, and `resolveOptions` returns them all with defaults filled in, or
@@ -184,18 +252,27 @@ throws on an invalid value:
 |---|---|
 | Basic | `maxWords` (35), `width` × `height` (640×480), `seed`, `mode` (`coordinated` or `independent`) |
 | Words | `stopwords`, `morphology` and `minWordLength` (or one of `LANGUAGES`), `extraStopwords`, `excludeNumbers`, `textCase`, `weighting` (`tf` or `tfidf`), `distinctiveness`, `tieBreak` (`keyness` or `alphabetical`) |
-| Look | `palette`, `markShared`, `fadeCommonWords`, `verticalShare`, `sizeExponent`, `minFontSize` and `maxFontSize` |
+| Look | `palette` (a name, or your own `{ background, colors }`), `colorBy` (`random`, `category` or `peak`), `categories` and `categoryColors`, `markShared`, `fadeCommonWords`, `verticalShare`, `wordPadding`, `sizeExponent`, `minFontSize` and `maxFontSize` |
 | Layout | `tolerance`, `maxIterations`, `maxForceIterations` |
 
 `storm.stats` measures the result, including how far apart shared words'
-copies ended up (`sharedOffset`) and whether everything fit. See
-[ALGORITHM.md](ALGORITHM.md#measuring-a-layout).
+copies ended up (`sharedOffset`), how much of the frame the words fill
+(`fill`) and whether everything fit. See
+[ALGORITHM.md](ALGORITHM.md#measuring-a-layout). `bestStorm` tries several
+seeds and keeps the best by `defaultScore` or a score of yours.
+`storm.legend` says what the colors mean with `colorBy: 'category'` or
+`'peak'`. A document's `note` ("n = 478") stays on its cloud for posters.
 
 `PAPER_OPTIONS` gives the settings used in the paper
 (`generateStorm(docs, { ...PAPER_OPTIONS })`). `cropStorm` trims the clouds to
 a shared frame for saving, `stormToJson` saves the layout with the options
 that made it, `cloudFileNames` gives safe file names, `drawCloud` draws a
 cloud on a canvas, and `stormToHtml` makes the side-by-side page.
+`layoutPoster` lays out a poster (title, clouds with names and notes, legend,
+footnote) that `posterToSvg`, `drawPoster` and, in Node.js, `posterToPng` draw.
+For data, `docsFromCsv` and `tableToDocs` read tables, `shares` turns weights
+into shares of the total, and `aboveAverage` keeps what sets each document
+apart.
 [web/scripts/storm.ts](web/scripts/storm.ts) is a complete Node example.
 
 ## How it works
