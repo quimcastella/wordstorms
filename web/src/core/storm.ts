@@ -813,7 +813,7 @@ class Layout {
     }
   }
 
-  /** Phase 2: gradient steps balancing cross-cloud consistency, overlap and compactness. */
+  /** Phase 2: gradient steps balancing cross-cloud consistency and order, overlap and compactness. */
   force(shared: WordState[][], all: WordState[][], field: Field, onProgress: Progress): number {
     const D = shared.length;
     const center = { x: field.width / 2, y: field.height / 2 };

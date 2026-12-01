@@ -73,7 +73,7 @@ Options:
                          weight as file:weight, like Bold.ttf:700 --font-file Light.ttf:300; words
                          use the heaviest and, with --mark weight, the lightest for unshared words
       --padding <em>     Room around every word, 0–1 of its size, so neighbors don't touch (default: 0)
-      --tries <n>        Try n layout numbers from --seed on and keep the most compact (default: 1)
+      --tries <n>        Try n layout numbers from --seed on and keep the best laid out (default: 1)
       --size <WxH>       Cloud size in pixels (default: ${DEFAULT_OPTIONS.width}x${DEFAULT_OPTIONS.height})
       --language <name>  ${Object.keys(LANGUAGES).join(', ')}: which common words to leave out and how
                          to clean up word forms; none keeps every word as written (default: english)

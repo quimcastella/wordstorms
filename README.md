@@ -64,7 +64,7 @@ TypeScript API.
 | What you see | What it means |
 |---|---|
 | Word size | How much this document uses the word, relative to the other words in its own cloud. Weights are normalized per cloud, so compare sizes within a cloud, not raw counts across clouds |
-| Position | A word that's in several clouds sits in about the same spot in each, so you can find it. Avoiding collisions can nudge the copies apart a little |
+| Position | A word that's in several clouds sits in about the same spot in each, so you can find it, and keeps its place relative to the other shared words: if *python* is above *sql* in one cloud, it is above it in the others. Avoiding collisions, and moving big words to the middle, can nudge the copies apart a little |
 | Color and angle | The same in every cloud for a shared word |
 | Bold and thin (`--mark weight`) | Bold words are in more than one cloud, thin words in only this one |
 | A word missing from a cloud | Not among that document's top words. It may still be in the document |
@@ -136,7 +136,7 @@ are relative to where you run it.
 | `--font <id>` | `oswald`, `bricolage`, `anton`, `fraunces`, `zilla`, `playfair`, `abril`, `fredoka`, `system` | `oswald` |
 | `--font-file <file>` | A font file (`.ttf`, `.otf`, `.woff`, `.woff2`) instead of `--font`. Repeat it for each weight as `file:weight`, like `--font-file Bold.ttf:700 --font-file Light.ttf:300`: words use the heaviest, and with `--mark weight` unshared words the lightest | |
 | `--padding <em>` | Room around every word, 0–1 of its size, so neighbors don't run together. 0.04 is a thin gap | 0 |
-| `--tries <n>` | Lay the storm out with `n` layout numbers from `--seed` on and keep the most compact, best aligned one; it prints the number to use again | 1 |
+| `--tries <n>` | Lay the storm out with `n` layout numbers from `--seed` on and keep the most compact, best aligned one (shared words in the same spots and the same order); it prints the number to use again | 1 |
 | `--size <WxH>` | Cloud size in pixels | `640x480` |
 | `--language <name>` | `english`, `spanish`, `catalan` or `none`: which common words to leave out and how to clean up word forms. `none` keeps every word as written, single letters included | `english` |
 | `--ignore <words>` | Extra words to leave out, comma-separated | |
@@ -256,7 +256,8 @@ throws on an invalid value:
 | Layout | `tolerance`, `maxIterations`, `maxForceIterations` |
 
 `storm.stats` measures the result, including how far apart shared words'
-copies ended up (`sharedOffset`), how much of the frame the words fill
+copies ended up (`sharedOffset`), how often shared words swap places between
+clouds (`orderFlips`), how much of the frame the words fill
 (`fill`) and whether everything fit. See
 [ALGORITHM.md](ALGORITHM.md#measuring-a-layout). `bestStorm` tries several
 seeds and keeps the best by `defaultScore` or a score of yours.
@@ -282,7 +283,9 @@ apart.
 2. **Line up shared words.** A word that appears in several documents moves to
    the average of its positions, cloud by cloud, until positions settle.
 3. **Tidy up.** A force layout pulls each word toward its position in similar
-   documents, pushes overlapping words apart and keeps clouds compact.
+   documents and keeps shared words in the same order across clouds. It
+   pushes overlapping words apart, with small words giving way to big ones,
+   and pulls words to the middle, big ones hardest, so clouds are compact.
 4. **Fill in.** Words in only one cloud go in last, around the shared ones.
 
 [ALGORITHM.md](ALGORITHM.md) has the full algorithm, what a word storm can and

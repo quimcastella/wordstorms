@@ -22,7 +22,7 @@ export function generateStorm(
 }
 
 /**
- * Makes the storm with several seeds and keeps the most compact, best-aligned layout (see
+ * Makes the storm with several seeds and keeps the best layout: compact, aligned and in order (see
  * `defaultScore`), measuring text as `generateStorm` does.
  */
 export function bestStorm(
