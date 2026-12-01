@@ -919,6 +919,33 @@ legend {
   gap: var(--gap);
 }
 
+/* What the colors mean, when words are colored by category or by peak cloud. */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 1.1rem;
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.legend[hidden] {
+  display: none;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.legend i {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 3px;
+}
+
 .grid[aria-busy='true'] .cloud:not(.skeleton) {
   opacity: 0.5;
   transition: opacity 0.25s;

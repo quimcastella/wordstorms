@@ -1,7 +1,7 @@
 import { Board } from './board.ts';
-import { hsbToHex } from './color.ts';
-import { boxMask, type Angle, type Glyph, type GlyphMeasurer, type Mask } from './glyph.ts';
-import { PALETTES, type Palette, type PaletteName } from './palettes.ts';
+import { colorRamp, hsbToHex, isHexColor } from './color.ts';
+import { boxMask, padGlyph, type Angle, type Glyph, type GlyphMeasurer, type Mask } from './glyph.ts';
+import { PALETTES, resolvePalette, type CustomPalette, type Palette, type PaletteName } from './palettes.ts';
 import { createRng, type Rng } from './random.ts';
 import { STOPWORDS, type StopwordLanguage } from './stopwords.ts';
 import {
@@ -20,6 +20,8 @@ export interface TextDoc {
   name: string;
   text: string;
   words?: undefined;
+  /** A short line about the document, like "2,917 recipes"; kept on its cloud, and posters show it. */
+  note?: string;
 }
 
 /**
@@ -31,6 +33,8 @@ export interface CountsDoc {
   name: string;
   words: Record<string, number> | Map<string, number>;
   text?: undefined;
+  /** A short line about the document, like "n = 478"; kept on its cloud, and posters show it. */
+  note?: string;
 }
 
 /** One document, which becomes one cloud. */
@@ -90,8 +94,33 @@ export interface StormOptions {
   markShared: 'weight' | 'warmth' | 'none';
   /** Coordinated only: words shared by many clouds are drawn more transparent. */
   fadeCommonWords: boolean;
-  /** Word colors and background; `classic` is the original random HSB coloring. */
-  palette: PaletteName;
+  /**
+   * Word colors and background: a palette's name (`classic` is the original random HSB coloring),
+   * or your own `{ background, colors }`.
+   */
+  palette: PaletteName | CustomPalette;
+  /**
+   * How words get their colors. A word has one color in every cloud either way.
+   * `random` (default): a palette color picked at random (or by `markShared: 'warmth'`).
+   * `category`: the color of the word's category in `categories`; see `categoryColors`.
+   * `peak`: the color of the cloud the word is most prominent in (its largest share of a
+   * document's words), with the palette's colors as a ramp from the first cloud to the last.
+   * Suits documents in an order, like decades: each cloud shows which words are its own and
+   * which it carries over.
+   */
+  colorBy: 'random' | 'category' | 'peak';
+  /** Word → category, for `colorBy: 'category'`. Words without one are in the category `other`. */
+  categories: Record<string, string>;
+  /**
+   * Category → #rrggbb color. Categories without one take the palette's colors in turn, in the
+   * order they first appear here and then in `categories`.
+   */
+  categoryColors: Record<string, string>;
+  /**
+   * Room kept around every word, in em (0–1; default 0), so neighbors don't run together. 0.05
+   * is a thin gap; more spreads the cloud out.
+   */
+  wordPadding: number;
   /** Coordinated only: a word has converged when it is within this many px of its average position (−1: one pass). */
   tolerance: number;
   /** Coordinated only: maximum passes of the iterative phase. */
@@ -122,6 +151,10 @@ export const DEFAULT_OPTIONS: StormOptions = {
   markShared: 'none',
   fadeCommonWords: false,
   palette: 'storm',
+  colorBy: 'random',
+  categories: {},
+  categoryColors: {},
+  wordPadding: 0,
   tolerance: 50,
   maxIterations: 5,
   maxForceIterations: 20000,
@@ -159,13 +192,23 @@ export interface PlacedWord {
   originY: number;
   /** Number of clouds this word appears in. */
   cloudCount: number;
+  /** The word's category, with `colorBy: 'category'`. */
+  category?: string;
 }
 
 export interface Cloud {
   name: string;
+  /** The document's note, if it has one. */
+  note?: string;
   words: PlacedWord[];
   /** Words that could not be placed. */
   skipped: string[];
+}
+
+/** What a color means: a category, or for `colorBy: 'peak'` a cloud. */
+export interface LegendEntry {
+  label: string;
+  color: string;
 }
 
 export interface StormStats {
@@ -189,12 +232,25 @@ export interface StormStats {
    */
   sharedOffset: { mean: number; max: number };
   /**
+   * How often shared words swap places between clouds, 0–1: over every pair of words two clouds
+   * share and every pair of such clouds, the share of cases where one word is left of (or above)
+   * the other in one cloud and right of (or below) it in the other. Pairs within 10 px of each
+   * other on an axis, in either cloud, have no clear order there and are left out. Lower keeps the
+   * clouds' shapes more alike; 0 when there are no shared words.
+   */
+  orderFlips: number;
+  /**
    * Overlaps the force phase left behind. Shared words in a storm are the only words moved without
    * a collision check, so they're the only ones that can overlap: `pairs` of shared words in one
    * cloud whose boxes intersect, and the deepest such overlap, in px of the output frame. Always 0
    * for separate clouds.
    */
   overlap: { pairs: number; maxDepth: number };
+  /**
+   * How much of the frame the words fill, 0–1: each cloud's word boxes' area over the area of the
+   * frame `cropStorm` cuts every cloud to. Higher is more compact; `min` is the emptiest cloud.
+   */
+  fill: { mean: number; min: number };
   millis: number;
 }
 
@@ -204,6 +260,11 @@ export interface Storm {
   /** Background color the palette was designed for. */
   background: string;
   clouds: Cloud[];
+  /**
+   * What the colors mean, for `colorBy: 'category'` (the categories that made it into a cloud, in
+   * order) and `colorBy: 'peak'` (one entry per cloud); empty otherwise.
+   */
+  legend: LegendEntry[];
   stats: StormStats;
   /** Every option the storm was made with, defaults included, so it can be made again. */
   options: StormOptions;
@@ -265,18 +326,47 @@ export function resolveOptions(options: Partial<StormOptions> = {}): StormOption
   number('verticalShare', 0, 1);
   oneOf('markShared', ['none', 'weight', 'warmth']);
   boolean('fadeCommonWords');
-  oneOf('palette', Object.keys(PALETTES));
+  checkPalette(opts.palette, () => bad('palette', `one of ${Object.keys(PALETTES).map((v) => JSON.stringify(v)).join(', ')}, or { background, colors } in #rrggbb`));
+  oneOf('colorBy', ['random', 'category', 'peak']);
+  if (opts.colorBy !== 'random' && opts.markShared === 'warmth') {
+    throw new RangeError(`Invalid option markShared: "warmth" colors words itself, so it needs colorBy "random", not ${JSON.stringify(opts.colorBy)}.`);
+  }
+  if (!isStringRecord(opts.categories, () => true)) bad('categories', 'an object of word → category');
+  if (!isStringRecord(opts.categoryColors, isHexColor)) bad('categoryColors', 'an object of category → #rrggbb color');
+  number('wordPadding', 0, 1);
   number('tolerance', -1, Number.MAX_SAFE_INTEGER);
   number('maxIterations', 1, 1000, true);
   number('maxForceIterations', 1, 10_000_000, true);
   return opts;
 }
 
+function checkPalette(p: unknown, fail: () => never): void {
+  if (typeof p === 'string') {
+    if (!(p in PALETTES)) fail();
+    return;
+  }
+  const c = p as Partial<CustomPalette> | null;
+  const colors = (v: unknown, optional: boolean) =>
+    (optional && v === undefined) || (Array.isArray(v) && v.every(isHexColor));
+  if (
+    !c || typeof c !== 'object' || !isHexColor(c.background) ||
+    !colors(c.colors, false) || !colors(c.warm, true) || !colors(c.cool, true) ||
+    (c.label !== undefined && typeof c.label !== 'string')
+  ) {
+    fail();
+  }
+}
+
+const isStringRecord = (v: unknown, valueOk: (s: string) => boolean): boolean =>
+  !!v && typeof v === 'object' && !Array.isArray(v) && !(v instanceof Map) &&
+  Object.values(v).every((x) => typeof x === 'string' && valueOk(x));
+
 function checkDocs(docs: Doc[]): void {
   if (!Array.isArray(docs)) throw new TypeError('generateStorm expects an array of documents.');
   docs.forEach((d, i) => {
     if (!d || typeof d.name !== 'string') throw new TypeError(`Document ${i} must have a string name.`);
     const doc = `Document ${i} ("${d.name}")`;
+    if (d.note !== undefined && typeof d.note !== 'string') throw new TypeError(`${doc}: note must be a string.`);
     if (d.words === undefined) {
       if (typeof d.text !== 'string') throw new TypeError(`${doc} needs either text or words.`);
       return;
@@ -311,6 +401,8 @@ function docCounts(d: Doc, opts: StormOptions): Map<string, number> {
 interface Entry {
   words: WordState[];
   idf: number;
+  /** With `colorBy: 'peak'`, the cloud the word is most prominent in. */
+  peak: number;
   color?: string;
   angle?: Angle;
 }
@@ -351,7 +443,7 @@ export function generateStorm(
 
   onProgress('Counting words');
   const clouds = selectWords(docs, opts);
-  assignStyle(clouds, opts, rng, coordinated);
+  const legend = assignStyle(clouds, docs, opts, rng, coordinated);
 
   const layout = new Layout(opts, measurer);
   let passes = 0;
@@ -385,8 +477,9 @@ export function generateStorm(
   return {
     width: opts.width,
     height: opts.height,
-    background: (PALETTES[opts.palette] ?? PALETTES.storm).background,
+    background: resolvePalette(opts.palette).background,
     clouds: result,
+    legend,
     stats: {
       passes,
       forceIterations,
@@ -395,7 +488,9 @@ export function generateStorm(
       selectedWords,
       placedWords: result.reduce((n, c) => n + c.words.length, 0),
       sharedOffset: sharedOffset(result),
+      orderFlips: orderFlips(result),
       overlap: coordinated ? sharedOverlap(result) : { pairs: 0, maxDepth: 0 },
+      fill: fill(result),
       millis: Date.now() - start,
     },
     options: opts,
@@ -419,7 +514,7 @@ function selectWords(docs: Doc[], opts: StormOptions): WordState[][] {
   const clouds = top.map((words, cloud) =>
     words.map(([text, weight]) => {
       let entry = entries.get(text);
-      if (!entry) entries.set(text, (entry = { words: [], idf: 0 }));
+      if (!entry) entries.set(text, (entry = { words: [], idf: 0, peak: 0 }));
       const w: WordState = {
         text,
         cloud,
@@ -439,6 +534,17 @@ function selectWords(docs: Doc[], opts: StormOptions): WordState[][] {
   );
   const D = clouds.length;
   for (const e of entries.values()) e.idf = D > 1 ? Math.log(D / e.words.length) / Math.log(D) : 1;
+  if (opts.colorBy === 'peak') {
+    // The cloud where the word takes the largest share of its document's words; ties go to the first.
+    const totals = raw.map((c) => [...c.values()].reduce((s, n) => s + n, 0));
+    for (const [text, e] of entries) {
+      let best = -1;
+      raw.forEach((c, i) => {
+        const share = totals[i] > 0 ? (c.get(text) ?? 0) / totals[i] : 0;
+        if (share > best) [best, e.peak] = [share, i];
+      });
+    }
+  }
   return clouds;
 }
 
@@ -466,32 +572,69 @@ export function idfOpacity(idf: number): number {
   return (40 + 60 / (1 + Math.exp(-20 * (idf - 0.2)))) / 100;
 }
 
+/** Colors spread around the hue circle, for palettes without colors of their own (`classic`). */
+const hueColors = (n: number, span = 1) =>
+  Array.from({ length: n }, (_, i) => hsbToHex(((i * span) / Math.max(1, span === 1 ? n : n - 1)) % 1, 0.8, 0.65));
+
+/** The category words without one are in. */
+const OTHER = 'other';
+
+/**
+ * Each category's color: given ones first, then the palette's colors in turn for the rest, in
+ * the order categories first appear in `categoryColors` and then `categories`. Every category
+ * gets its color whether or not its words make it into a cloud, so colors stay put when you
+ * change the number of words.
+ */
+function categoryPalette(opts: StormOptions, palette: Palette): Map<string, string> {
+  const order = [...new Set([...Object.keys(opts.categoryColors), ...Object.values(opts.categories), OTHER])];
+  const given = new Set(Object.values(opts.categoryColors).map((c) => c.toLowerCase()));
+  const free = palette.colors.filter((c) => !given.has(c.toLowerCase()));
+  const rest = order.filter((c) => !(c in opts.categoryColors));
+  const pool = free.length ? free : hueColors(rest.length);
+  return new Map(order.map((c) => [c, opts.categoryColors[c] ?? pool[rest.indexOf(c) % pool.length]]));
+}
+
+/** Sets each word's angle, color, weight and opacity; returns what the colors mean. */
 function assignStyle(
   clouds: WordState[][],
+  docs: Doc[],
   opts: StormOptions,
   rng: Rng,
   coordinated: boolean,
-): void {
-  const palette = PALETTES[opts.palette] ?? PALETTES.storm;
+): LegendEntry[] {
+  const palette = resolvePalette(opts.palette);
   const mark = clouds.length > 1 ? opts.markShared : 'none';
-  const color = (e: Entry) =>
-    mark === 'warmth' ? warmthColor(rng, palette, e.words.length > 1) : randomColor(rng, palette.colors);
+  let color: (e: Entry, text: string) => string;
+  let legend: LegendEntry[] = [];
+  if (opts.colorBy === 'category') {
+    const colors = categoryPalette(opts, palette);
+    const used = new Set(clouds.flatMap((ws) => ws.map((w) => opts.categories[w.text] ?? OTHER)));
+    legend = [...colors].filter(([c]) => used.has(c)).map(([label, c]) => ({ label, color: c }));
+    color = (_, text) => colors.get(opts.categories[text] ?? OTHER)!;
+  } else if (opts.colorBy === 'peak') {
+    const ramp = colorRamp(palette.colors.length ? palette.colors : hueColors(5, 0.75), clouds.length);
+    legend = docs.map((d, i) => ({ label: d.name, color: ramp[i] }));
+    color = (e) => ramp[e.peak];
+  } else {
+    color = (e) => (mark === 'warmth' ? warmthColor(rng, palette, e.words.length > 1) : randomColor(rng, palette.colors));
+  }
   for (const ws of clouds) {
     for (const w of ws) {
       w.light = mark === 'weight' && w.entry.words.length === 1;
       if (coordinated) {
         const e = w.entry;
         e.angle ??= randomAngle(rng, opts.verticalShare);
-        e.color ??= color(e);
+        e.color ??= color(e, w.text);
         w.angle = e.angle;
         w.color = e.color;
         w.opacity = opts.fadeCommonWords ? idfOpacity(e.idf) : 1;
       } else {
         w.angle = randomAngle(rng, opts.verticalShare);
-        w.color = color(w.entry);
+        w.color = color(w.entry, w.text);
       }
     }
   }
+  return legend;
 }
 
 interface Rect {
@@ -565,6 +708,7 @@ class Layout {
   private readonly opts: StormOptions;
   private readonly measurer: GlyphMeasurer;
   private readonly boxes = new Map<Glyph, Mask>();
+  private readonly padded = new Map<Glyph, Glyph>();
 
   constructor(opts: StormOptions, measurer: GlyphMeasurer) {
     this.opts = opts;
@@ -575,8 +719,27 @@ class Layout {
     return lerp(this.opts.minFontSize, this.opts.maxFontSize, w.weight) * this.sizeFactor;
   }
 
-  glyph(w: WordState): Glyph {
+  /** The word's ink, as drawn. */
+  ink(w: WordState): Glyph {
     return this.measurer.measure(w.text, this.fontSize(w), w.angle, w.light);
+  }
+
+  /** `wordPadding` around the ink on every side, in whole px at the word's size. */
+  padding(w: WordState): number {
+    return Math.round(this.opts.wordPadding * this.fontSize(w));
+  }
+
+  /** The room the word takes in the layout: its ink plus `wordPadding`. */
+  glyph(w: WordState): Glyph {
+    const g = this.ink(w);
+    if (this.opts.wordPadding === 0) return g;
+    let padded = this.padded.get(g);
+    if (!padded) {
+      const p = this.padding(w);
+      padded = padGlyph(g, p, p);
+      this.padded.set(g, padded);
+    }
+    return padded;
   }
 
   private boxMaskFor(g: Glyph): Mask {
@@ -596,7 +759,8 @@ class Layout {
       passes++;
       this.pass(shared, field, (w, g) => {
         const avg = average(w.entry);
-        return avg ?? clump(rng, 0.2, field, g);
+        // The first pass places words largest first from near the center.
+        return avg ?? clump(rng, 0.05, field, g);
       });
       if (tol < 0 || passes >= this.opts.maxIterations) break;
       let notConverged = 0;
@@ -649,7 +813,7 @@ class Layout {
     }
   }
 
-  /** Phase 2: gradient steps balancing cross-cloud consistency, overlap and compactness. */
+  /** Phase 2: gradient steps balancing cross-cloud consistency and order, overlap and compactness. */
   force(shared: WordState[][], all: WordState[][], field: Field, onProgress: Progress): number {
     const D = shared.length;
     const center = { x: field.width / 2, y: field.height / 2 };
@@ -685,15 +849,67 @@ class Layout {
         }
       }
     };
+    const meanArea = shared.map((ws) =>
+      ws.length ? ws.reduce((s, w) => s + sizeOf.get(w)!.w * sizeOf.get(w)!.h, 0) / ws.length : 1,
+    );
     let overlaps: Map<WordState, WordState[]>[] = shared.map(() => new Map());
 
     const move = (overEps: number, sameEps: number, compEps: number) => {
       stress();
       let gradient = 0;
+      const mid = (w: WordState) => {
+        const s = sizeOf.get(w)!;
+        return { x: w.x + s.w / 2, y: w.y + s.h / 2 };
+      };
       for (let c = 0; c < D; c++) {
+        // Relative order: where two shared words sit in the opposite order (left/right,
+        // above/below) to the one most other clouds agree on, pull them back toward it.
+        // It rides on the same-word weight, so it is off in the last, overlap-only stage.
+        const ord = new Map<WordState, { x: number; y: number }>();
+        {
+          const ws = shared[c];
+          const mids = ws.map(mid);
+          const twin = ws.map((w) => new Map(w.entry.words.filter((o) => o.cloud !== c && o.placed).map((o) => [o.cloud, o])));
+          for (let a = 0; a < ws.length; a++) {
+            for (let b = a + 1; b < ws.length; b++) {
+              let vx = 0;
+              let vy = 0;
+              for (const [o, ta] of twin[a]) {
+                const tb = twin[b].get(o);
+                if (!tb) continue;
+                const pa = mid(ta);
+                const pb = mid(tb);
+                vx += Math.sign(pa.x - pb.x);
+                vy += Math.sign(pa.y - pb.y);
+              }
+              const dx = mids[a].x - mids[b].x;
+              const dy = mids[a].y - mids[b].y;
+              const fa = ord.get(ws[a]) ?? { x: 0, y: 0 };
+              const fb = ord.get(ws[b]) ?? { x: 0, y: 0 };
+              // Wrong side on an axis the others agree on: the gap there, to close (and cross).
+              if (vx !== 0 && Math.sign(dx) !== Math.sign(vx)) {
+                const g = dx - Math.sign(vx) * 4;
+                fa.x += g / 2;
+                fb.x -= g / 2;
+              }
+              if (vy !== 0 && Math.sign(dy) !== Math.sign(vy)) {
+                const g = dy - Math.sign(vy) * 4;
+                fa.y += g / 2;
+                fb.y -= g / 2;
+              }
+              ord.set(ws[a], fa);
+              ord.set(ws[b], fb);
+            }
+          }
+        }
         const next = shared[c].map((w) => {
           let sx = 0;
           let sy = 0;
+          const f = ord.get(w);
+          if (f) {
+            sx += 0.015 * Math.min(1, sameEps) * f.x;
+            sy += 0.015 * Math.min(1, sameEps) * f.y;
+          }
           if (sameEps > 0.001) {
             for (const other of w.entry.words) {
               if (other.cloud === c || !other.placed) continue;
@@ -706,17 +922,26 @@ class Layout {
             const r = rect(w);
             for (const o of overlaps[c].get(w) ?? []) {
               const [dx, dy] = minAxisPush(r, rect(o), w.text < o.text ? 1 : -1);
-              sx -= 0.1 * overEps * dx;
-              sy -= 0.1 * overEps * dy;
+              // Heavier (bigger) words give way less, so they keep the middle. The 1.5 power
+              // centres big words more than 1 does; 2 costs too much alignment, 3 stops settling.
+              const aw = sizeOf.get(w)!.w * sizeOf.get(w)!.h;
+              const ao = sizeOf.get(o)!.w * sizeOf.get(o)!.h;
+              const give = (2 * ao ** 1.5) / (aw ** 1.5 + ao ** 1.5);
+              sx -= 0.1 * overEps * give * dx;
+              sy -= 0.1 * overEps * give * dy;
             }
           }
           if (compEps > 0.001) {
-            let cx = w.x - center.x;
-            let cy = w.y - center.y;
+            // Pull the word's middle, not its top-left corner, toward the center.
+            const size = sizeOf.get(w)!;
+            let cx = w.x + size.w / 2 - center.x;
+            let cy = w.y + size.h / 2 - center.y;
             const len = Math.hypot(cx, cy);
             if (len > 1) [cx, cy] = [cx / len, cy / len];
-            sx += 0.1 * compEps * cx;
-            sy += 0.1 * compEps * cy;
+            // Bigger words pull harder, so they take the middle and push small ones out.
+            const pull = 0.1 * compEps * Math.sqrt((size.w * size.h) / meanArea[c]);
+            sx += pull * cx;
+            sy += pull * cy;
           }
           const len = Math.hypot(sx, sy);
           if (len > 30) [sx, sy] = [(sx / len) * 30, (sy / len) * 30];
@@ -740,13 +965,15 @@ class Layout {
 
     // Stages from the original's Combined algorithm: the weights of the overlap,
     // same-word and compactness forces, and the gradient below which the stage ends.
+    // Unlike the original, stages 5 and 6 keep the same-word force (and with it the
+    // relative-order force) at full weight, so compaction doesn't reshuffle words.
     const schedule: [number, number, number, number][] = [
       [0, 1, 0, 0.2],
       [0.1, 1, 0.5, 0.2],
       [0, 1, 0, 0.2],
       [1, 1, 0.5, 0.2],
-      [1, 0.1, 0.5, 0.2],
-      [1, 0, 0.9, 0.1001],
+      [1, 1, 0.5, 0.2],
+      [1, 1, 0.9, 0.1001],
       [10, 0, 0, 0.01],
     ];
     // Where phase 1 left the words: overlap-free, if less well aligned. See the end.
@@ -787,9 +1014,11 @@ class Layout {
       const board = new Board(field.width, field.height);
       for (const w of ws) board.add(this.glyph(w).mask, w.x, w.y);
       const rng = createRng(this.opts.seed);
+      // Largest first (words come sorted by weight), each spiralling out from near the center,
+      // so big words take the middle and small ones fill the gaps around them.
       for (const w of unique[c]) {
         const g = this.glyph(w);
-        const p = spiralPlace(clump(rng, 0.4, field, g), g, g.mask, board, null);
+        const p = spiralPlace(clump(rng, 0.05, field, g), g, g.mask, board, null);
         if (!p) continue;
         board.add(g.mask, p.x, p.y);
         w.x = p.x;
@@ -813,14 +1042,19 @@ class Layout {
     let minY = Infinity;
     let maxX = -Infinity;
     let maxY = -Infinity;
+    // Words sit at their layout box's top-left; the ink starts `padding` in from it.
+    const inkAt = (w: WordState) => {
+      const p = this.opts.wordPadding === 0 ? 0 : this.padding(w);
+      return { x: w.x + p, y: w.y + p, g: this.ink(w) };
+    };
     for (const ws of clouds) {
       for (const w of ws) {
         if (!w.placed) continue;
-        const g = this.glyph(w);
-        minX = Math.min(minX, w.x - pad);
-        minY = Math.min(minY, w.y - pad);
-        maxX = Math.max(maxX, w.x + g.width + pad);
-        maxY = Math.max(maxY, w.y + g.height + pad);
+        const { x, y, g } = inkAt(w);
+        minX = Math.min(minX, x - pad);
+        minY = Math.min(minY, y - pad);
+        maxX = Math.max(maxX, x + g.width + pad);
+        maxY = Math.max(maxY, y + g.height + pad);
       }
     }
     const { width, height } = this.opts;
@@ -829,13 +1063,15 @@ class Layout {
     const scale = Math.min(width / bw, height / bh);
     const dx = (width - bw * scale) / 2;
     const dy = (height - bh * scale) / 2;
+    const byCategory = this.opts.colorBy === 'category';
     return clouds.map((ws, c) => ({
       name: docs[c].name,
+      ...(docs[c].note !== undefined ? { note: docs[c].note } : {}),
       skipped: ws.filter((w) => !w.placed).map((w) => w.text),
       words: ws
         .filter((w) => w.placed)
         .map((w): PlacedWord => {
-          const g = this.glyph(w);
+          const { x, y, g } = inkAt(w);
           return {
             text: w.text,
             weight: w.weight,
@@ -844,17 +1080,44 @@ class Layout {
             color: w.color,
             opacity: w.opacity,
             light: w.light,
-            x: (w.x - minX) * scale + dx,
-            y: (w.y - minY) * scale + dy,
+            x: (x - minX) * scale + dx,
+            y: (y - minY) * scale + dy,
             width: g.width * scale,
             height: g.height * scale,
             originX: g.originX * scale,
             originY: g.originY * scale,
             cloudCount: w.entry.words.length,
+            ...(byCategory ? { category: this.opts.categories[w.text] ?? OTHER } : {}),
           };
         }),
     }));
   }
+}
+
+/** See `StormStats.orderFlips`. */
+export function orderFlips(clouds: Cloud[]): number {
+  const mids = clouds.map((c) => new Map(c.words.map((w) => [w.text, { x: w.x + w.width / 2, y: w.y + w.height / 2 }])));
+  let n = 0;
+  let flips = 0;
+  for (let i = 0; i < mids.length; i++) {
+    for (let j = i + 1; j < mids.length; j++) {
+      const both = [...mids[i].keys()].filter((t) => mids[j].has(t));
+      for (let a = 0; a < both.length; a++) {
+        for (let b = a + 1; b < both.length; b++) {
+          const [p, q] = [mids[i].get(both[a])!, mids[i].get(both[b])!];
+          const [r, t] = [mids[j].get(both[a])!, mids[j].get(both[b])!];
+          for (const k of ['x', 'y'] as const) {
+            const d1 = p[k] - q[k];
+            const d2 = r[k] - t[k];
+            if (Math.abs(d1) < 10 || Math.abs(d2) < 10) continue;
+            n++;
+            if (Math.sign(d1) !== Math.sign(d2)) flips++;
+          }
+        }
+      }
+    }
+  }
+  return n ? flips / n : 0;
 }
 
 /** See `StormStats.sharedOffset`. */
@@ -903,6 +1166,17 @@ export function sharedOverlap(clouds: Cloud[]): { pairs: number; maxDepth: numbe
     }
   }
   return { pairs, maxDepth };
+}
+
+/** See `StormStats.fill`. */
+export function fill(clouds: Cloud[]): { mean: number; min: number } {
+  const words = clouds.flatMap((c) => c.words);
+  if (!words.length) return { mean: 0, min: 0 };
+  const w = Math.max(...words.map((v) => v.x + v.width)) - Math.min(...words.map((v) => v.x));
+  const h = Math.max(...words.map((v) => v.y + v.height)) - Math.min(...words.map((v) => v.y));
+  const frame = Math.max(1, w * h);
+  const fills = clouds.map((c) => c.words.reduce((s, v) => s + v.width * v.height, 0) / frame);
+  return { mean: fills.reduce((a, b) => a + b, 0) / fills.length, min: Math.min(...fills) };
 }
 
 function average(e: Entry): { x: number; y: number } | null {

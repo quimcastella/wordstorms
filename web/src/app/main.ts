@@ -5,12 +5,15 @@ import '@fontsource/bricolage-grotesque/700.css';
 import { strToU8, zipSync, type Zippable } from 'fflate';
 import { LANGUAGES, type Language } from '../core/language.ts';
 import { PALETTES, type PaletteName } from '../core/palettes.ts';
-import type { Storm, StormOptions, TextDoc } from '../core/storm.ts';
+import type { Doc, Storm, StormOptions } from '../core/storm.ts';
 import { cloudFileNames, cropStorm, stormToJson } from '../render/export.ts';
 import { cloudToSvg } from '../render/svg.ts';
 import { setupComparison } from './compare.ts';
 import { computeStorm, pageFont, type Job } from './compute.ts';
-import { mergeDocs } from './documents.ts';
+import { docsFromCsv } from '../core/data.ts';
+import { createCanvasMeasurer } from '../measure/canvas.ts';
+import { drawPoster, layoutPoster, type PosterContext } from '../render/poster.ts';
+import { docSize, docWords, mergeDocs, weightsDoc } from './documents.ts';
 import { EXAMPLES, exampleById, loadExampleDocs, type Example, type ExampleLook } from './examples.ts';
 import { embeddedFontCss, fontById, FONTS, type CloudFont } from './fonts.ts';
 import { documentsBucket, secondsBucket, track, wordsBucket } from './track.ts';
@@ -65,11 +68,20 @@ const ui = {
   focus: $('focus'),
   unpin: $<HTMLButtonElement>('unpin'),
   grid: $('grid'),
+  legend: $('legend'),
+  colorhint: $('colorhint'),
+  dlPoster: $<HTMLButtonElement>('dlPoster'),
   empty: $('empty'),
   dlSvg: $<HTMLButtonElement>('dlSvg'),
   dlPng: $<HTMLButtonElement>('dlPng'),
   dlJson: $<HTMLButtonElement>('dlJson'),
   copyCite: $<HTMLButtonElement>('copyCite'),
+};
+
+const COLOR_HINTS = {
+  random: 'Each word gets a color from the palette.',
+  category: 'Words take their category’s color, from the category column of your .csv file.',
+  peak: 'Words take the color of the cloud they are most prominent in, from the first cloud to the last. Suits clouds in an order, like years.',
 };
 
 const MODE_HINTS = {
@@ -101,9 +113,12 @@ let view: View = 'examples';
 /** The example shown under Explore examples. */
 let example: Example = DEFAULT_EXAMPLE;
 /** The documents being laid out: the example's, or yours under Make your own. */
-let docs: TextDoc[] = [];
+let docs: Doc[] = [];
 /** Your documents and settings under Make your own, kept while you look at examples. */
-let createDocs: TextDoc[] = [];
+let createDocs: Doc[] = [];
+/** Word → category and category → color from a CSV's columns, for coloring by category. */
+let categories: Record<string, string> = {};
+let categoryColors: Record<string, string> = {};
 let createControls: Controls | null = null;
 /** The example Make your own started from (its documents and hidden ignore list), until you add your own files. */
 let createFrom: Example | null = null;
@@ -114,7 +129,7 @@ let job = 0;
 let rerunTimer = 0;
 let pinned: string | null = null;
 /** The documents of the last storm tracked as made, so changing a setting doesn't count as a new one. */
-let trackedDocs: TextDoc[] | null = null;
+let trackedDocs: Doc[] | null = null;
 
 // ---------- Pickers ----------
 
@@ -249,6 +264,7 @@ function applyLook({ font, options: o }: ExampleLook) {
   check('font', font);
   check('palette', o.palette);
   check('markShared', o.markShared);
+  check('colorBy', 'random');
   ui.words.value = String(o.maxWords);
   ui.distinct.value = String(Math.round(o.distinctiveness * 100));
   ui.contrast.value = String(Math.round(o.sizeExponent * 100));
@@ -341,15 +357,38 @@ function buildExampleLists() {
 
 // ---------- Documents ----------
 
+const isCsv = (f: File) => /\.(csv|tsv)$/i.test(f.name) || f.type === 'text/csv';
+const isJson = (f: File) => /\.json$/i.test(f.name) || f.type === 'application/json';
+const isText = (f: File) => /\.(txt|md|text)$/i.test(f.name) || f.type.startsWith('text/');
+const baseName = (f: File) => f.name.replace(/\.[^.]+$/, '');
+
 async function addFiles(list: FileList | File[], source: 'files' | 'drop') {
-  const files = [...list].filter((f) => /\.(txt|md|text)$/i.test(f.name) || f.type.startsWith('text/'));
+  const files = [...list].filter((f) => isCsv(f) || isJson(f) || isText(f));
   if (!files.length) {
     track('Error', { kind: 'not-text' });
-    setStatus('Those don’t look like text files. Use .txt files, one per document.', 'error');
+    setStatus('Those don’t look like text files. Use .txt files, one per document, or one .csv with a row per word.', 'error');
     return;
   }
-  track('Documents Add', { source, documents: documentsBucket(files.length) });
-  addDocs(await Promise.all(files.map(async (f) => ({ name: f.name.replace(/\.[^.]+$/, ''), text: await f.text() }))));
+  try {
+    const csv = files.filter(isCsv);
+    if (csv.length) {
+      // A table is a whole storm, in its own order: it replaces the documents.
+      if (files.length > 1) throw new Error('Add a .csv file on its own: it holds every cloud.');
+      const table = docsFromCsv(await csv[0].text());
+      track('Documents Add', { source, documents: documentsBucket(table.docs.length) });
+      addDocs(table.docs, table);
+      return;
+    }
+    track('Documents Add', { source, documents: documentsBucket(files.length) });
+    addDocs(
+      await Promise.all(
+        files.map(async (f): Promise<Doc> => (isJson(f) ? weightsDoc(baseName(f), await f.text()) : { name: baseName(f), text: await f.text() })),
+      ),
+    );
+  } catch (err) {
+    track('Error', { kind: 'not-text' });
+    setStatus(err instanceof Error ? err.message : String(err), 'error');
+  }
 }
 
 /** Adds pasted text as a document, named by the user or "Text n". */
@@ -370,8 +409,11 @@ function addPasted() {
   ui.pasteText.focus();
 }
 
-/** Adds documents under Make your own; see mergeDocs for documents that share a name. */
-function addDocs(added: TextDoc[]) {
+/**
+ * Adds documents under Make your own; see mergeDocs for documents that share a name. A table's
+ * documents replace the others instead, keep the table's order and bring its categories.
+ */
+function addDocs(added: Doc[], table?: { categories: Record<string, string>; categoryColors: Record<string, string> }) {
   if (view !== 'create') {
     // Dropping files while looking at examples starts your own storm, in the example's look.
     createControls = saveControls();
@@ -381,8 +423,16 @@ function addDocs(added: TextDoc[]) {
     setView('create');
   }
   // Your own files replace an example's documents rather than mixing with them.
-  docs = mergeDocs(createFrom ? [] : docs, added);
+  docs = table ? added : mergeDocs(createFrom ? [] : docs, added);
+  if (table) {
+    categories = table.categories;
+    categoryColors = table.categoryColors;
+    // A table with categories is colored by them, unless you chose otherwise.
+    const by = Object.keys(categories).length ? 'category' : selected('colorBy') === 'category' ? 'random' : selected('colorBy');
+    document.querySelector<HTMLInputElement>(`input[name=colorBy][value="${by}"]`)!.checked = true;
+  }
   createFrom = null;
+  syncControls();
   docsChanged();
 }
 
@@ -405,7 +455,7 @@ function docsChanged() {
       const name = document.createElement('span');
       name.textContent = d.name;
       const size = document.createElement('small');
-      size.textContent = `${(d.text.match(/\S+/g)?.length ?? 0).toLocaleString()} words`;
+      size.textContent = docSize(d);
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
@@ -420,6 +470,7 @@ function docsChanged() {
     }),
   );
   ui.clear.hidden = docs.length < 2;
+  if (!docs.length) categories = categoryColors = {};
   showHeading();
   run();
 }
@@ -430,15 +481,20 @@ function readOptions(): Partial<StormOptions> {
   const mode = selected('mode') as StormOptions['mode'];
   const [width, height] = ui.aspect.value.split('x').map(Number);
   const hidden = view === 'examples' ? example.look.ignore : (createFrom?.look.ignore ?? []);
+  const ownData = view === 'create' && !createFrom;
+  const colorBy = selected('colorBy') as StormOptions['colorBy'];
   return {
     mode,
     maxWords: Number(ui.words.value),
     distinctiveness: Number(ui.distinct.value) / 100,
     sizeExponent: Number(ui.contrast.value) / 100,
     verticalShare: Number(ui.vertical.value) / VERTICAL_STEPS,
-    markShared: selected('markShared') as StormOptions['markShared'],
+    // Warm/cool picks colors itself, so it gives way to coloring by category or peak.
+    markShared: colorBy !== 'random' && selected('markShared') === 'warmth' ? 'none' : (selected('markShared') as StormOptions['markShared']),
     fadeCommonWords: ui.fade.checked,
     palette: selected('palette') as PaletteName,
+    colorBy,
+    ...(colorBy === 'category' ? { categories: ownData ? categories : {}, categoryColors: ownData ? categoryColors : {} } : {}),
     // An example's own ignore list applies too, without filling the field.
     extraStopwords: [...ui.stop.value.split(/[\s,;]+/).filter(Boolean), ...hidden],
     width,
@@ -463,6 +519,14 @@ function syncControls() {
   ui.contrastOut.textContent = sizeLabel(Number(ui.contrast.value));
   ui.verticalOut.textContent = verticalLabel(Number(ui.vertical.value));
   ui.languageHint.textContent = LANGUAGE_HINTS[ui.language.value as Language];
+  const colorBy = selected('colorBy') as StormOptions['colorBy'];
+  const hasCategories = view === 'create' && !createFrom && Object.keys(categories).length > 0;
+  ui.colorhint.textContent =
+    colorBy === 'category' && !hasCategories
+      ? 'Add a .csv file with a category column to color words by category.'
+      : colorBy !== 'random' && mark === 'warmth'
+        ? `${COLOR_HINTS[colorBy]} Warm/cool is off while words are colored this way.`
+        : COLOR_HINTS[colorBy];
   if (!ui.focus.classList.contains('active')) ui.focus.textContent = focusHint();
 }
 
@@ -506,7 +570,7 @@ function run() {
         track('Storm Made', {
           from: createFrom?.id ?? 'own',
           documents: documentsBucket(docs.length),
-          words: wordsBucket(docs.reduce((n, d) => n + (d.text.match(/\S+/g)?.length ?? 0), 0)),
+          words: wordsBucket(docs.reduce((n, d) => n + docWords(d), 0)),
           language: ui.language.value,
           mode: selected('mode'),
           seconds: secondsBucket(ms),
@@ -570,6 +634,7 @@ function render() {
   document.getElementById('focusbar')!.hidden = nothing;
   if (!storm) {
     if (nothing) ui.grid.replaceChildren();
+    ui.legend.hidden = true;
     return;
   }
   const s = storm;
@@ -587,6 +652,16 @@ function render() {
     })
     .join('');
   ui.grid.querySelectorAll('.cname').forEach((el, i) => (el.textContent = s.clouds[i].name));
+  ui.legend.hidden = s.legend.length === 0;
+  ui.legend.replaceChildren(
+    ...s.legend.map((e) => {
+      const item = document.createElement('span');
+      const swatch = document.createElement('i');
+      swatch.style.background = e.color;
+      item.append(swatch, e.label);
+      return item;
+    }),
+  );
   focusWord(pinned && s.clouds.some((c) => c.words.some((w) => w.text === pinned)) ? pinned : null);
 }
 
@@ -675,7 +750,7 @@ async function svgToPng(svg: string, scale = 2): Promise<Uint8Array> {
   return new Uint8Array(await blob.arrayBuffer());
 }
 
-function trackDownload(format: 'svg' | 'png' | 'json', s: Storm) {
+function trackDownload(format: 'svg' | 'png' | 'json' | 'poster', s: Storm) {
   track('Download', { format, from: createFrom?.id ?? 'own', documents: documentsBucket(s.clouds.length) });
 }
 
@@ -712,6 +787,22 @@ ui.dlPng.onclick = () =>
     const files: Zippable = Object.fromEntries(pngs.map((png, i) => [names[i], [png, { level: 0 }]]));
     download(new Blob([zipSync(files)], { type: 'application/zip' }), zipName('png'));
     trackDownload('png', s);
+  });
+ui.dlPoster.onclick = () =>
+  withBusy(ui.dlPoster, async () => {
+    if (!storm) return;
+    const s = storm;
+    const font = stormFont.spec;
+    const canvas = () => document.createElement('canvas');
+    const measurer = createCanvasMeasurer((w, h) => Object.assign(canvas(), { width: w, height: h }), font);
+    const poster = layoutPoster(s, measurer, { font, title: ui.title.textContent || undefined, footnote: 'Made with Word Storms · wordstorms.org' });
+    const scale = 2;
+    const c = Object.assign(canvas(), { width: Math.round(poster.width * scale), height: Math.round(poster.height * scale) });
+    drawPoster(c.getContext('2d') as unknown as PosterContext, poster, font, { scale });
+    const blob = await new Promise<Blob | null>((resolve) => c.toBlob(resolve, 'image/png'));
+    if (!blob) throw new Error('Could not draw the poster');
+    download(blob, `${createFrom?.id ?? (view === 'examples' ? example.id : 'wordstorm')}-poster.png`);
+    trackDownload('poster', s);
   });
 ui.dlJson.onclick = () => {
   if (!storm) return;
@@ -797,10 +888,10 @@ ui.copyCite.onclick = async () => {
 buildPickers();
 buildExampleLists();
 document
-  .querySelectorAll('input[name=mode], input[name=font], input[name=palette], input[name=markShared]')
+  .querySelectorAll('input[name=mode], input[name=font], input[name=palette], input[name=markShared], input[name=colorBy]')
   .forEach((r) => r.addEventListener('change', optionsChanged));
 // Which settings people change, on release for sliders. The ignore list and layout number send only their name.
-const NAMED_CHOICES = new Set(['mode', 'font', 'palette', 'markShared', 'language', 'aspect']);
+const NAMED_CHOICES = new Set(['mode', 'font', 'palette', 'markShared', 'colorBy', 'language', 'aspect']);
 for (const el of controlEls()) {
   el.addEventListener('change', () => {
     const setting = el.name || el.id;

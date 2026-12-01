@@ -147,8 +147,9 @@ phase has to spread it out; step 6 scales everything back to fit.
 In each pass, for each cloud in order, place its shared words in descending
 weight with the spiral search, starting from the average of the word's current
 positions in every cloud that has placed it, including this cloud's own
-position from the previous pass (or, if no cloud has placed it yet, a tighter
-Gaussian clump with σ = 0.2 instead of 0.4). After a cloud is done, its
+position from the previous pass (or, if no cloud has placed it yet, a much
+tighter Gaussian clump with σ = 0.05 instead of 0.4, so the biggest words,
+placed first, start in the middle). After a cloud is done, its
 positions become visible to the clouds after it.
 
 If any word in any cloud fails to place, every size is multiplied by 0.9 and
@@ -163,7 +164,7 @@ average position. Passes repeat until every word has converged, up to
 ### 4b. Force refinement
 
 Each iteration moves every shared word, in every cloud, by `−step`, where
-`step` is the sum of three gradients:
+`step` is the sum of four gradients:
 
 - **Same word**, weight `sameEps`: for every other cloud `j` that has the word,
   `step += sameEps · 1e-6 · S[j][i] · (cur − loc_j)`. `S` (below) is negative
@@ -171,11 +172,24 @@ Each iteration moves every shared word, in every cloud, by `−step`, where
   word toward its position in similar clouds.
 - **Overlap**, weight `overEps`: for every word it overlaps (as boxes) in this
   cloud, add the shortest left, right, up or down push that separates them,
-  times `0.1 · overEps`. When the two are centered on that axis, both ways are
-  as short; the word whose text sorts first goes right or down, the other left
-  or up, so they always move apart.
+  times `0.1 · overEps · give`. When the two are centered on that axis, both
+  ways are as short; the word whose text sorts first goes right or down, the
+  other left or up, so they always move apart. Bigger words give way less:
+  with `a` this word's box area and `b` the other's,
+  `give = 2 b^1.5 / (a^1.5 + b^1.5)`, so two equal words each take a full
+  push and a small word moves out of a big word's way.
 - **Compactness**, weight `compEps`: the vector from the field's center to the
-  word, normalized if longer than 1, times `0.1 · compEps`.
+  word's middle, normalized if longer than 1, times
+  `0.1 · compEps · sqrt(area / mean area)` (the cloud's shared words' mean),
+  so big words pull harder and take the middle.
+- **Relative order**, with the same-word weight: for every pair of shared
+  words in this cloud, the other clouds that have both vote on which is left
+  of the other and which is above (one vote each per axis, by their middles).
+  If the pair sits the other way round on an axis with a majority, both are
+  pulled toward each other along that axis by half the gap, plus 2 px, so they
+  cross; the pull is summed over pairs and multiplied by
+  `0.015 · min(1, sameEps)`. This keeps the shapes of clouds alike, word
+  above word, even where exact positions drift.
 
 `|step|` is capped at 30 px. Words simply move; there is no collision search in
 this phase. Clouds move one after another, so the same-word pull sees this
@@ -201,11 +215,13 @@ Then the force phase runs through these stages in order:
 | 1 | 0.1 | 1 | 0.5 | 0.2 |
 | 2 | 0 | 1 | 0 | 0.2 |
 | 3 | 1 | 1 | 0.5 | 0.2 |
-| 4 | 1 | 0.1 | 0.5 | 0.2 |
-| 5 | 1 | 0 | 0.9 | 0.1001 |
+| 4 | 1 | 1 | 0.5 | 0.2 |
+| 5 | 1 | 1 | 0.9 | 0.1001 |
 | 6 | 10 | 0 | 0 | 0.01, two iterations in a row |
 
-`gradient` is the largest `|step|` in an iteration. Every stage but the last
+Stages 4 and 5 keep the same-word (and so the relative-order) force at full
+weight, where the original faded it to 0.1 and 0, so compaction doesn't
+reshuffle words. `gradient` is the largest `|step|` in an iteration. Every stage but the last
 runs at least once. The last also ends when the largest single overlap
 penalty, `(smallest overlap depth + 1)²`, is below 10, which is checked before
 its first iteration too. The whole phase stops after `maxForceIterations`
@@ -216,8 +232,9 @@ and `stats.forceConverged` is false.
 ### 4c. Unique words
 
 With the shared words fixed, each cloud places its unique words in descending
-weight with the spiral search from a Gaussian clump, using shape collision
-but no field-bounds check. Words that can't be placed are dropped and reported
+weight with the spiral search from a tight Gaussian clump (σ = 0.05), so the
+biggest take the middle and the rest fill the gaps outward, using shape
+collision but no field-bounds check. Words that can't be placed are dropped and reported
 as skipped.
 
 ## 5. Separate clouds (independent layout)
@@ -243,6 +260,14 @@ spot across clouds.
   output frame (`mean` and `max`). This is the alignment the storm is for:
   on the built-in examples it is about 10–30 px for a storm and over 110 px
   for separate clouds.
+- `orderFlips`: over every pair of words two clouds share, and every pair of
+  such clouds, the share of cases where one word is left of (or above) the
+  other in one cloud and right of (or below) it in the other. Pairs within
+  10 px of each other on an axis, in either cloud, are left out. 0–1; on the
+  Shakespeare examples it is about 0.015 for a storm and 0.5 for separate
+  clouds.
+- `fill`: each cloud's word boxes' area over the area of the frame
+  `cropStorm` cuts every cloud to, on average and for the emptiest cloud.
 - `selectedWords` and `placedWords`: words chosen across all clouds, and how
   many fit.
 - `overlap`: shared words are the only words moved without a collision check
@@ -252,6 +277,11 @@ spot across clouds.
 - `forceConverged`: false if 4b stopped at `maxForceIterations` rather than
   settling. The shared words then keep their 4a positions: the storm is full
   size but lines up less well. The command line and the site say so.
+
+`bestStorm` makes the storm with several seeds and keeps the best by
+`defaultScore`: `fill.mean + fill.min − sharedOffset.mean / W −
+3 · orderFlips`, minus 2 × the share of words left out and 1 if the force
+phase didn't settle.
 
 ## Randomness
 
@@ -279,8 +309,10 @@ exact measure of how similar they are:
   document. Thin (`markShared: 'weight'`) means "in this cloud only", not "in
   this document only".
 - **Positions are approximate.** Shared words are pulled toward common spots
-  but also pushed apart to avoid overlaps, so copies can be some distance
-  apart. `stats.sharedOffset` says how far.
+  but also pushed apart to avoid overlaps and toward the middle by size, so
+  copies can be some distance apart; their order relative to other shared
+  words is kept more strictly. `stats.sharedOffset` and `stats.orderFlips`
+  say how much.
 - **Every document affects every cloud.** Adding or removing a document
   changes which words are shared, the keyness weights and the layout of all
   the clouds. Document order matters too, because the iterative phase (4a)
@@ -315,7 +347,13 @@ pixel for pixel, because the random number generators differ. Beyond that:
   largest overlap only every 50 iterations, when it printed progress, so its
   last stage usually ended at once. Here both are recomputed every iteration,
   so the last stage really pushes overlaps apart. The original's iteration cap
-  was 1,000,000.
+  was 1,000,000. Bigger words giving way less, the size-weighted pull to the
+  middle (of a word's middle, where the original pulled its top-left corner),
+  the relative-order force and the same-word force staying on through stages
+  4 and 5 are new.
+- **Starting spots:** words with no better guess start from a tighter clump
+  (σ = 0.05; the original used 0.2 for shared words and 0.4 for unique ones
+  in a storm), so big words, placed first, take the middle.
 - **Separate clouds:** the original placed shared and unique words in two
   rounds even when nothing was coordinated; here every word is placed in one
   round by weight.

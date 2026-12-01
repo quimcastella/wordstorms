@@ -12,11 +12,47 @@ Changes to the `wordstorms` npm package: the command line and the library.
   word this document uses more than the others wins, then the one that comes
   first in the text. Layouts made with the same seed change. Set
   `tieBreak: 'alphabetical'` (or `--tie-break alphabetical`) for the old order.
+- **Rounder, fuller clouds with big words in the middle.** Words start near the
+  center, big words pull harder toward it and small words give way to them,
+  so clouds fill more of their outline (about 0.53 → 0.60 of the convex hull
+  on table data) and the biggest words are no longer pushed to the edges.
+  Every layout changes, including the same seed's.
+- **Shared words keep their order across clouds.** A new force keeps a pair of
+  shared words the way round most clouds have them (left/right, above/below),
+  so clouds look alike even where exact spots drift. Pairs that swap between
+  clouds dropped from about 7% to 5.5% on table data. Copies of a word sit a
+  little further apart on average (`sharedOffset`), in exchange.
+- `defaultScore`, and so `bestStorm` and `--tries`, now also prefers layouts
+  that keep shared words in order.
 
 ### Added
 
 - `tieBreak` option (`keyness` or `alphabetical`) and `--tie-break` on the
   command line.
+- **Data that isn't text.** A `.csv` with a row per cloud and word
+  (`cloud,word,weight,category,color`) makes a whole storm, on the command
+  line and on the site; `docsFromCsv` and `tableToDocs` in the library. Without
+  a weight column every row counts 1.
+- **Color by meaning.** `colorBy: 'category'` colors words by `categories`
+  (word → category), with `categoryColors` for chosen colors, and
+  `colorBy: 'peak'` by the cloud a word is most prominent in. `storm.legend`
+  says what the colors mean. `--color` on the command line, "Color words by"
+  on the site.
+- Your own palettes: `palette: { background, colors }`, or `--colors` and
+  `--background`.
+- `wordPadding` (`--padding`): room around every word, so neighbors don't
+  run together.
+- `stats.orderFlips`: how often shared words swap places between clouds.
+- `stats.fill`, how much of the frame the words fill, and `bestStorm`
+  (`--tries`), which tries several seeds and keeps the most compact,
+  best-aligned layout.
+- Posters: every cloud on one picture with its name and note, a legend and a
+  title (`layoutPoster`, `posterToSvg`, `drawPoster`, `posterToPng`;
+  `--format poster`; a Poster download on the site). Documents take an
+  optional `note`.
+- `registerFont` in `wordstorms/node`, and `--font-file` on the command line.
+- `shares` and `aboveAverage`, for turning counts and ratings into storms
+  that compare well.
 
 ### Fixed
 

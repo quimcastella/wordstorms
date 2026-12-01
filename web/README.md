@@ -112,8 +112,9 @@ Word storms come from the paper
 [*Word Storms: Multiples of Word Clouds for Visual Comparison of Documents*](https://arxiv.org/abs/1301.0503)
 by Quim Castella and Charles Sutton (WWW 2014). Words that several documents
 share are placed first, at the average of their positions across clouds,
-then a force layout pulls them toward their spots in similar documents and
-pushes overlaps apart. Words only one document uses fill in around them.
+then a force layout pulls them toward their spots in similar documents, keeps
+them in the same order across clouds, pushes overlaps apart and pulls big
+words to the middle. Words only one document uses fill in around them.
 [ALGORITHM.md](https://github.com/quimcastella/wordstorms/blob/master/ALGORITHM.md)
 has the details.
 

@@ -43,6 +43,12 @@ describe('generateStorm', () => {
     expect(c.max).toBeLessThan(i.max);
   });
 
+  it('keeps shared words in the same order across clouds', () => {
+    // About 1.5% now; 7.6% without the relative-order force, 52% for separate clouds.
+    expect(coordinated.stats.orderFlips).toBeLessThan(0.04);
+    expect(coordinated.stats.orderFlips * 4).toBeLessThan(independent.stats.orderFlips);
+  });
+
   it('reports placement and leaves at most sub-pixel overlaps', () => {
     for (const { stats, clouds } of [coordinated, independent]) {
       expect(stats.selectedWords).toBe(clouds.length * 25);

@@ -86,3 +86,27 @@ export const PALETTES = {
 } satisfies Record<string, Palette>;
 
 export type PaletteName = keyof typeof PALETTES;
+
+/**
+ * Your own colors: a background and the colors words take, as #rrggbb. `warm` and `cool`
+ * (for `markShared: 'warmth'`) default to `colors`. No colors means random ones, like `classic`.
+ */
+export interface CustomPalette {
+  label?: string;
+  background: string;
+  colors: string[];
+  warm?: string[];
+  cool?: string[];
+}
+
+/** A palette given by name or as your own colors, with every field filled in. */
+export function resolvePalette(p: PaletteName | CustomPalette): Palette {
+  if (typeof p === 'string') return PALETTES[p] ?? PALETTES.storm;
+  return {
+    label: p.label ?? 'Custom',
+    background: p.background,
+    colors: [...p.colors],
+    warm: [...(p.warm ?? p.colors)],
+    cool: [...(p.cool ?? p.colors)],
+  };
+}

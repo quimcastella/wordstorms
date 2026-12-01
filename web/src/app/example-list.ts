@@ -1,5 +1,6 @@
 // Built-in example corpora: titles, cloud order and look. The texts live in
 // ../examples/<folder>/ (built by scripts/build-corpora.ts).
+import type { PaletteName } from '../core/palettes.ts';
 import type { StormOptions } from '../core/storm.ts';
 import type { FontId } from './font-list.ts';
 
@@ -16,9 +17,8 @@ export interface ExampleLook {
    * example is loaded but not shown in the panel's "Ignore these words" field.
    */
   ignore: string[];
-  options: Pick<
+  options: { palette: PaletteName } & Pick<
     StormOptions,
-    | 'palette'
     | 'markShared'
     | 'maxWords'
     | 'distinctiveness'
