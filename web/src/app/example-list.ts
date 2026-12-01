@@ -318,7 +318,7 @@ export const EXAMPLES: Example[] = [
         wordPadding: 0.06,
         width: 560,
         height: 460,
-        seed: 708684,
+        seed: 708658,
       },
     },
     poster: {

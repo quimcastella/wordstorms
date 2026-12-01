@@ -5,8 +5,8 @@
 import type { Cloud, StormOptions } from '../core/storm.ts';
 import { SEPARATE_LOOKS as SEPARATE } from './example-list.ts';
 import { cloudToSvg } from '../render/svg.ts';
-import { computeStorm } from './compute.ts';
-import { exampleById, loadExample } from './examples.ts';
+import { computeStorm, pageFont } from './compute.ts';
+import { exampleById, loadExample, loadLayout } from './examples.ts';
 import { fontById, type CloudFont } from './fonts.ts';
 
 
@@ -129,7 +129,9 @@ async function build(stormGrid: HTMLElement, separateGrid: HTMLElement, status: 
   const { docs } = await loadExample(ex);
   const base: Partial<StormOptions> = { ...ex.look.options, extraStopwords: ex.look.ignore };
   const stormFont = fontById(ex.look.font);
-  const storm = await computeStorm(docs, { ...base, mode: 'coordinated' }, stormFont).promise;
+  // The storm is the fairy tales example's own layout, as on its page; laid out here only if that can't load.
+  const storm = (await loadLayout(ex)) ?? (await computeStorm(docs, { ...base, mode: 'coordinated' }, stormFont).promise);
+  await Promise.all([pageFont(stormFont, false), pageFont(stormFont, true)]).catch(() => {});
   draw(
     stormGrid,
     storm.clouds.map((cloud) => ({ cloud, width: storm.width, height: storm.height, background: storm.background, font: stormFont })),

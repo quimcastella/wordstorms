@@ -3,20 +3,22 @@
 // collections as separate clouds above the same three in the storm. The
 // README's images in docs/images/ are copied from here. Also writes the site's
 // share card and icons to public/, and each example's gallery picture and share
-// card to public/gallery/.
+// card to public/gallery/, and each example's layout to public/layouts/ (the site
+// shows those as they are). Run it after changing an example or the layout code;
+// a test checks the layouts are current.
 //
 //   npm run render-examples
 import { createCanvas, GlobalFonts, type SKRSContext2D } from '@napi-rs/canvas';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generateStorm, type Cloud, type Storm } from '../src/core/storm.ts';
-import { createCanvasMeasurer, fontWeight, type FontSpec } from '../src/measure/canvas.ts';
+import { createCanvasMeasurer, type FontSpec } from '../src/measure/canvas.ts';
 import { drawCloud } from '../src/render/canvas.ts';
 import { cropStorm } from '../src/render/export.ts';
 import { drawPoster, layoutPoster, type PosterContext } from '../src/render/poster.ts';
 import { EXAMPLES, SEPARATE_LOOKS } from '../src/app/example-list.ts';
-import { exampleStormOptions, readExample } from './example-data.ts';
+import { exampleStorm, layoutContent, layoutJson, readExample, registerFonts } from './example-data.ts';
 import { FONT_LIST } from '../src/app/font-list.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -24,13 +26,7 @@ const inputRoot = join(here, '..', '..', 'examples');
 const outDir = join(here, '..', 'out', 'examples');
 mkdirSync(outDir, { recursive: true });
 
-// Register every font's regular and light weights under its @font-face name.
-for (const f of FONT_LIST.filter((f) => f.package)) {
-  for (const weight of new Set([fontWeight(f.spec), fontWeight(f.spec, true)])) {
-    const file = join(here, '..', 'node_modules', '@fontsource', f.package, 'files', `${f.package}-latin-${weight}-normal.woff2`);
-    GlobalFonts.registerFromPath(file, f.face);
-  }
-}
+registerFonts();
 
 function drawStorm(storm: Storm, title: string, font: FontSpec): Buffer {
   const columns = storm.clouds.length === 4 ? 2 : 3;
@@ -61,14 +57,21 @@ function drawStorm(storm: Storm, title: string, font: FontSpec): Buffer {
   return canvas.toBuffer('image/png');
 }
 
-/** Each example's storm, for the gallery below. */
+/** Writes a layout file, unless the one there is the same layout (all but how long it took). */
+function writeLayout(file: string, json: string) {
+  if (existsSync(file) && JSON.stringify(layoutContent(readFileSync(file, 'utf8'))) === JSON.stringify(layoutContent(json))) return;
+  writeFileSync(file, json);
+}
+
+/** Each example's storm, for the gallery below. Also written to public/layouts/, for the site to show as is. */
 const storms = new Map<string, Storm>();
+const layoutDir = join(here, '..', 'public', 'layouts');
+mkdirSync(layoutDir, { recursive: true });
 for (const ex of EXAMPLES) {
-  const data = readExample(ex, inputRoot);
   const font = FONT_LIST.find((f) => f.id === ex.look.font)!.spec;
-  const measurer = createCanvasMeasurer((w, h) => createCanvas(w, h), font);
-  const storm = generateStorm(data.docs, exampleStormOptions(ex, data), measurer);
+  const storm = exampleStorm(ex, inputRoot);
   storms.set(ex.id, storm);
+  writeLayout(join(layoutDir, `${ex.id}.json`), layoutJson(storm));
   const file = join(outDir, `${ex.id}.png`);
   writeFileSync(file, drawStorm(storm, ex.title, font));
   const shared = new Set(storm.clouds.flatMap((c) => c.words.filter((w) => w.cloudCount > 1).map((w) => w.text))).size;

@@ -5,7 +5,8 @@ import { EXAMPLES, exampleOptions } from '../src/app/example-list.ts';
 import { FONT_LIST } from '../src/app/font-list.ts';
 import { isHexColor } from '../src/core/color.ts';
 import { PALETTES } from '../src/core/palettes.ts';
-import { readExample } from '../scripts/example-data.ts';
+import { exampleStorm, layoutContent, layoutJson, NODE_MAJOR, readExample } from '../scripts/example-data.ts';
+import type { Storm } from '../src/core/storm.ts';
 
 const root = join(__dirname, '..', '..', 'examples');
 const onStep = (v: number, steps: number) => Math.abs(v * steps - Math.round(v * steps)) < 1e-9;
@@ -67,4 +68,25 @@ describe('example data', () => {
       expect(readFileSync(join(root, 'data', ex.csv)).length, ex.id).toBeLessThan(200_000);
     }
   });
+});
+
+describe('example layouts', () => {
+  // The site shows public/layouts/ as they are; after changing an example or the layout code, run
+  // `npm run render-examples` to lay them out again (and redraw the gallery and README pictures).
+  const words = (s: Storm) => s.clouds.map((c) => ({ name: c.name, words: [...c.words.map((w) => w.text), ...c.skipped].sort() }));
+
+  it('are of the examples as they are now: their look, layout number and words', () => {
+    for (const ex of EXAMPLES) {
+      const file = join(__dirname, '..', 'public', 'layouts', `${ex.id}.json`);
+      expect(existsSync(file), `${ex.id}: no layout; run npm run render-examples`).toBe(true);
+      const stored = layoutContent(readFileSync(file, 'utf8'));
+      const fresh = layoutContent(layoutJson(exampleStorm(ex, root)));
+      expect(stored.options, `${ex.id}: layout out of date; run npm run render-examples`).toEqual(fresh.options);
+      expect(words(stored), `${ex.id}: layout out of date; run npm run render-examples`).toEqual(words(fresh));
+      // Word positions depend on the Node version's floating-point maths: compare them only on the one that made the file.
+      if (stored.madeWith?.node === NODE_MAJOR) {
+        expect(stored, `${ex.id}: layout out of date; run npm run render-examples`).toEqual(fresh);
+      }
+    }
+  }, 60_000);
 });
