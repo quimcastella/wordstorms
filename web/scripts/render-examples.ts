@@ -9,7 +9,7 @@
 //
 //   npm run render-examples
 import { createCanvas, GlobalFonts, type SKRSContext2D } from '@napi-rs/canvas';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generateStorm, type Cloud, type Storm } from '../src/core/storm.ts';
@@ -57,6 +57,18 @@ function drawStorm(storm: Storm, title: string, font: FontSpec): Buffer {
   return canvas.toBuffer('image/png');
 }
 
+/** Writes a layout file, unless the one there is the same layout (all but how long it took). */
+function writeLayout(file: string, json: string) {
+  const same = (a: string, b: string) => {
+    const [x, y] = [JSON.parse(a), JSON.parse(b)];
+    delete x.stats.millis;
+    delete y.stats.millis;
+    return JSON.stringify(x) === JSON.stringify(y);
+  };
+  if (existsSync(file) && same(readFileSync(file, 'utf8'), json)) return;
+  writeFileSync(file, json);
+}
+
 /** Each example's storm, for the gallery below. Also written to public/layouts/, for the site to show as is. */
 const storms = new Map<string, Storm>();
 const layoutDir = join(here, '..', 'public', 'layouts');
@@ -65,7 +77,7 @@ for (const ex of EXAMPLES) {
   const font = FONT_LIST.find((f) => f.id === ex.look.font)!.spec;
   const storm = exampleStorm(ex, inputRoot);
   storms.set(ex.id, storm);
-  writeFileSync(join(layoutDir, `${ex.id}.json`), layoutJson(storm));
+  writeLayout(join(layoutDir, `${ex.id}.json`), layoutJson(storm));
   const file = join(outDir, `${ex.id}.png`);
   writeFileSync(file, drawStorm(storm, ex.title, font));
   const shared = new Set(storm.clouds.flatMap((c) => c.words.filter((w) => w.cloudCount > 1).map((w) => w.text))).size;
