@@ -351,7 +351,7 @@ function embeddedCss(f: FontInfo | FileFont): string {
   if (!f.package) return '';
   return weights(f.spec)
     .flatMap((w) =>
-      // Some fonts (Iosevka, Permanent Marker) have no latin-ext file.
+      // Some fonts (Permanent Marker) have no latin-ext file.
       (['latin', 'latin-ext'] as const).filter((subset) => existsSync(fontFile(f, w, subset))).map((subset) => {
         const data = readFileSync(fontFile(f, w, subset)).toString('base64');
         const range = subset === 'latin' ? LATIN : LATIN_EXT;

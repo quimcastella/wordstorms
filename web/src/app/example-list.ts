@@ -271,7 +271,7 @@ export const EXAMPLES: Example[] = [
     csv: 'developers.csv',
     docs: ['Front-end', 'DevOps', 'Data & AI', 'Mobile', 'Embedded', 'Game'],
     look: {
-      font: 'iosevka',
+      font: 'jetbrains',
       ignore: [],
       options: {
         palette: { label: 'Nord', background: '#2e3440', colors: ['#b48ead', '#d08770', '#8fbcbb', '#bf616a', '#a3be8c', '#ebcb8b', '#81a1c1'] },
@@ -284,7 +284,7 @@ export const EXAMPLES: Example[] = [
         wordPadding: 0.03,
         width: 500,
         height: 460,
-        seed: 481980,
+        seed: 482006,
       },
     },
     poster: {
