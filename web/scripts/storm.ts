@@ -17,7 +17,7 @@ import { LANGUAGES, type Language } from '../src/core/language.ts';
 import { bestStorm } from '../src/core/best.ts';
 import { isHexColor } from '../src/core/color.ts';
 import { docsFromCsv } from '../src/core/data.ts';
-import { PALETTES, type CustomPalette, type PaletteName } from '../src/core/palettes.ts';
+import { PALETTES, resolvePalette, type CustomPalette, type PaletteName } from '../src/core/palettes.ts';
 import { DEFAULT_OPTIONS, generateStorm, MAX_SIZE, type Doc, type Storm, type StormOptions } from '../src/core/storm.ts';
 import { createCanvasMeasurer, fontWeight, type FontSpec } from '../src/measure/canvas.ts';
 import { cloudToPng, posterToPng } from '../src/node.ts';
@@ -26,7 +26,8 @@ import { cloudFileNames, cropStorm, stormToJson } from '../src/render/export.ts'
 import { VERSION } from '../src/core/version.ts';
 import { stormToHtml } from '../src/render/html.ts';
 import { cloudToSvg } from '../src/render/svg.ts';
-import { EXAMPLES } from '../src/app/example-list.ts';
+import { EXAMPLES, exampleOptions } from '../src/app/example-list.ts';
+import { readExample } from './example-data.ts';
 import { FONT_LIST, LATIN, LATIN_EXT, type FontInfo } from '../src/app/font-list.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -82,7 +83,11 @@ Options:
       --title <text>     Poster title
       --subtitle <text>  Poster subtitle
       --footnote <text>  Poster small print, like the data source
-      --columns <n>      Clouds per row on the poster
+      --shape <s>        Poster for phones (tall, the default) or screens and slides (wide)
+      --columns <n>      Clouds per row on the poster (default: from --shape)
+      --sections <sep>   Split cloud names at <sep> into a poster section and a name: with " · ",
+                         "Girls · 1910s" goes in a row under "Girls", labeled "1910s"
+      --signature <text> Poster credit line ("" for none; default: Made with Word Storms · wordstorms.org)
       --example <id>     Use a built-in example's documents and look instead of files; other options override it
   -v, --version          Show the version
   -h, --help             Show this help
@@ -132,9 +137,12 @@ const { values: args, positionals } = attempt(() => parseArgs({
     padding: { type: 'string' },
     tries: { type: 'string' },
     title: { type: 'string' },
+    sections: { type: 'string' },
     subtitle: { type: 'string' },
     footnote: { type: 'string' },
     columns: { type: 'string' },
+    shape: { type: 'string' },
+    signature: { type: 'string' },
     size: { type: 'string' },
     language: { type: 'string' },
     ignore: { type: 'string' },
@@ -210,9 +218,13 @@ if (!example && positionals.length === 0) {
 
 // The examples sit next to the bundled CLI, or at the repository root when run from source.
 const examplesDir = [join(here, 'examples'), join(here, '..', '..', 'examples')].find((d) => existsSync(d));
-const docs = example
-  ? example.docs.map((name) => ({ name, text: readFileSync(join(examplesDir ?? '', example.folder, `${name}.txt`), 'utf8') }))
-  : attempt(() => readDocs(positionals), "Couldn't read the documents: ");
+function exampleDocs(ex: NonNullable<typeof example>): Doc[] {
+  const data = readExample(ex, examplesDir ?? '');
+  Object.assign(categories, data.categories);
+  Object.assign(categoryColors, data.categoryColors);
+  return data.docs;
+}
+const docs = example ? exampleDocs(example) : attempt(() => readDocs(positionals), "Couldn't read the documents: ");
 if (docs.length === 0) fail('No .txt or .md files found. Give some text files or a folder, one document per file.');
 
 // ---------- Options ----------
@@ -233,7 +245,7 @@ if (colorBy === 'category' && !Object.keys(categories).length) fail('--color cat
 /** --colors and --background make a palette of your own, starting from --palette's. */
 let palette: PaletteName | CustomPalette | undefined = args.palette as PaletteName | undefined;
 if (args.colors !== undefined || args.background !== undefined) {
-  const base = PALETTES[(args.palette ?? example?.look.options.palette ?? DEFAULT_OPTIONS.palette) as PaletteName];
+  const base = resolvePalette((args.palette as PaletteName | undefined) ?? example?.look.options.palette ?? DEFAULT_OPTIONS.palette);
   const colors = args.colors === undefined ? base.colors : args.colors.split(/[\s,;]+/).filter(Boolean);
   for (const c of colors) if (!isHexColor(c)) fail(`--colors takes colors like #b3361b, not "${c}".`);
   if (args.background !== undefined && !isHexColor(args.background)) fail(`--background takes a color like #f3e8d0, not "${args.background}".`);
@@ -282,6 +294,8 @@ if (args.size) {
 const scale = number('scale', args.scale, 0.25, 8) ?? 2;
 const tries = number('tries', args.tries, 1, 1000, true) ?? 1;
 const columns = number('columns', args.columns, 1, 100, true);
+if (args.shape !== undefined && args.shape !== 'tall' && args.shape !== 'wide') fail(`--shape should be tall or wide, not "${args.shape}".`);
+const shape = args.shape as 'tall' | 'wide' | undefined;
 
 const given: Partial<StormOptions> = {
   mode: args.separate ? 'independent' : undefined,
@@ -301,7 +315,7 @@ const given: Partial<StormOptions> = {
   ...size,
 };
 const options: Partial<StormOptions> = {
-  ...example?.look.options,
+  ...(example ? exampleOptions(example) : {}),
   ...Object.fromEntries(Object.entries(given).filter(([, v]) => v !== undefined)),
   extraStopwords: [...(example?.look.ignore ?? []), ...(args.ignore ?? '').split(/[\s,;]+/).filter(Boolean)],
 };
@@ -337,7 +351,8 @@ function embeddedCss(f: FontInfo | FileFont): string {
   if (!f.package) return '';
   return weights(f.spec)
     .flatMap((w) =>
-      (['latin', 'latin-ext'] as const).map((subset) => {
+      // Some fonts (Iosevka, Permanent Marker) have no latin-ext file.
+      (['latin', 'latin-ext'] as const).filter((subset) => existsSync(fontFile(f, w, subset))).map((subset) => {
         const data = readFileSync(fontFile(f, w, subset)).toString('base64');
         const range = subset === 'latin' ? LATIN : LATIN_EXT;
         return `@font-face{font-family:"${f.face}";font-weight:${w};src:url(data:font/woff2;base64,${data}) format("woff2");unicode-range:${range}}`;
@@ -385,10 +400,13 @@ if (formats.includes('poster')) {
   const posterOpts = {
     font: font.spec,
     crop,
-    columns,
-    title: args.title ?? example?.title,
-    subtitle: args.subtitle,
-    footnote: args.footnote,
+    shape,
+    signature: args.signature,
+    columns: columns ?? example?.poster?.columns?.[shape ?? 'tall'],
+    sections: args.sections ?? example?.poster?.sections,
+    title: args.title ?? example?.poster?.title ?? example?.title,
+    subtitle: args.subtitle ?? example?.poster?.subtitle,
+    footnote: args.footnote ?? example?.poster?.footnote,
   };
   write('poster.svg', posterToSvg(layoutPoster(storm, measurer, posterOpts), { font: font.spec, css }));
   write('poster.png', posterToPng(storm, { ...posterOpts, scale }));

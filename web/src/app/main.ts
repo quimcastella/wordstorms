@@ -4,7 +4,7 @@ import '@fontsource/inter/600.css';
 import '@fontsource/bricolage-grotesque/700.css';
 import { strToU8, zipSync, type Zippable } from 'fflate';
 import { LANGUAGES, type Language } from '../core/language.ts';
-import { PALETTES, type PaletteName } from '../core/palettes.ts';
+import { PALETTES, resolvePalette, type CustomPalette, type PaletteName } from '../core/palettes.ts';
 import type { Doc, Storm, StormOptions } from '../core/storm.ts';
 import { cloudFileNames, cropStorm, stormToJson } from '../render/export.ts';
 import { cloudToSvg } from '../render/svg.ts';
@@ -12,9 +12,9 @@ import { setupComparison } from './compare.ts';
 import { computeStorm, pageFont, type Job } from './compute.ts';
 import { docsFromCsv } from '../core/data.ts';
 import { createCanvasMeasurer } from '../measure/canvas.ts';
-import { drawPoster, layoutPoster, type PosterContext } from '../render/poster.ts';
+import { drawPoster, layoutPoster, posterToSvg, type PosterContext } from '../render/poster.ts';
 import { docSize, docWords, mergeDocs, weightsDoc } from './documents.ts';
-import { EXAMPLES, exampleById, loadExampleDocs, type Example, type ExampleLook } from './examples.ts';
+import { EXAMPLES, exampleById, loadExample, type Example, type ExampleData, type ExampleLook } from './examples.ts';
 import { embeddedFontCss, fontById, FONTS, type CloudFont } from './fonts.ts';
 import { documentsBucket, secondsBucket, track, wordsBucket } from './track.ts';
 import './style.css';
@@ -22,17 +22,26 @@ import './style.css';
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 const ui = {
-  tabExamples: $<HTMLButtonElement>('tabExamples'),
-  tabCreate: $<HTMLButtonElement>('tabCreate'),
-  examplesPane: $('examplesPane'),
   createPane: $('createPane'),
-  examples: $('examples'),
+  backExamples: $<HTMLAnchorElement>('backExamples'),
   explain: $('explain'),
-  tweak: $<HTMLButtonElement>('tweak'),
+  aboutExample: $<HTMLDetailsElement>('aboutExample'),
+  tweak: $<HTMLAnchorElement>('tweak'),
+  dlMenu: $<HTMLDetailsElement>('dlMenu'),
+  dlCsv: $<HTMLButtonElement>('dlCsv'),
+  source: $('source'),
+  sampleCsv: $<HTMLButtonElement>('sampleCsv'),
+  gallery: $('gallery'),
+  galleryGrid: $('galleryGrid'),
+  workspace: $('workspace'),
+  posterDialog: $<HTMLDialogElement>('posterDialog'),
+  posterForm: $<HTMLFormElement>('posterForm'),
+  posterTitle: $<HTMLInputElement>('posterTitle'),
+  posterSubtitle: $<HTMLTextAreaElement>('posterSubtitle'),
+  posterFootnote: $<HTMLTextAreaElement>('posterFootnote'),
   drop: $<HTMLLabelElement>('drop'),
   files: $<HTMLInputElement>('files'),
   browse: $<HTMLButtonElement>('browse'),
-  startFrom: $('startFrom'),
   clear: $<HTMLButtonElement>('clear'),
   paste: $<HTMLDetailsElement>('paste'),
   pasteName: $<HTMLInputElement>('pasteName'),
@@ -64,13 +73,15 @@ const ui = {
   blurb: $('blurb'),
   findings: $('findings'),
   status: $('status'),
-  actions: $('actions'),
   focus: $('focus'),
   unpin: $<HTMLButtonElement>('unpin'),
   grid: $('grid'),
   legend: $('legend'),
   colorhint: $('colorhint'),
   dlPoster: $<HTMLButtonElement>('dlPoster'),
+  showSwitch: $('showSwitch'),
+  modehint: $('modehint'),
+  posterView: $('posterView'),
   empty: $('empty'),
   dlSvg: $<HTMLButtonElement>('dlSvg'),
   dlPng: $<HTMLButtonElement>('dlPng'),
@@ -103,23 +114,33 @@ const LANGUAGE_HINTS: Record<Language, string> = {
   none: 'Every word counts, including “the” and single letters. List words to leave out below.',
 };
 const FOCUS_HINT = 'Hover over a word to find it in the other clouds, or click to pin it.';
-const focusHint = () => `${MODE_HINTS[selected('mode') as StormOptions['mode']]} ${FOCUS_HINT}`;
+const LEGEND_HINT = ' Pick a color in the legend to see its words.';
+const focusHint = () =>
+  (selected('mode') === 'independent' ? `${MODE_HINTS.independent} ${FOCUS_HINT}` : FOCUS_HINT) + (storm?.legend.length ? LEGEND_HINT : '');
+/** On an example with poster text: its clouds, or its poster, drawn from the same storm. */
+const showingPoster = () => view === 'examples' && !ui.showSwitch.hidden && selected('show') === 'poster';
+/** Word storm or separate clouds, under Make your own (Look). */
+const stormMode = () => selected('mode') as StormOptions['mode'];
 const DEFAULT_EXAMPLE = EXAMPLES[0];
 
 type View = 'examples' | 'create';
-type Controls = (string | boolean)[];
 
 let view: View = 'examples';
-/** The example shown under Explore examples. */
-let example: Example = DEFAULT_EXAMPLE;
+/** The example shown on its page (named on <html data-example>). */
+let example: Example = exampleById(document.documentElement.dataset.example ?? null) ?? DEFAULT_EXAMPLE;
 /** The documents being laid out: the example's, or yours under Make your own. */
 let docs: Doc[] = [];
-/** Your documents and settings under Make your own, kept while you look at examples. */
-let createDocs: Doc[] = [];
-/** Word → category and category → color from a CSV's columns, for coloring by category. */
+/** Word → category and category → color from a table's columns, for coloring by category. */
 let categories: Record<string, string> = {};
 let categoryColors: Record<string, string> = {};
-let createControls: Controls | null = null;
+/** The example shown, as loaded (with its table, for downloading). */
+let exampleData: ExampleData | null = null;
+/** A look's own palette, offered as the "custom" choice among the palettes. */
+let customPalette: CustomPalette | null = null;
+/** Room around words, from a look; the panel has no control for it. */
+let wordPadding = 0;
+/** A look's exact share of vertical words, kept until the slider moves (it goes in fourteenths). */
+let exactVertical: { shown: string; share: number } | null = null;
 /** The example Make your own started from (its documents and hidden ignore list), until you add your own files. */
 let createFrom: Example | null = null;
 let storm: Storm | null = null;
@@ -127,7 +148,7 @@ let stormFont: CloudFont = FONTS[0];
 let current: Job | null = null;
 let job = 0;
 let rerunTimer = 0;
-let pinned: string | null = null;
+let pinned: Focus | null = null;
 /** The documents of the last storm tracked as made, so changing a setting doesn't count as a new one. */
 let trackedDocs: Doc[] | null = null;
 
@@ -165,7 +186,61 @@ function buildPickers() {
       return label;
     }),
   );
+  const custom = document.createElement('label');
+  custom.className = 'palette-option';
+  custom.id = 'customPalette';
+  custom.hidden = true;
+  custom.innerHTML = '<input type="radio" name="palette" value="custom" /><span class="swatch"></span><span class="name"></span>';
+  // Before the others, so a look's own colors show without expanding the list.
+  ui.palettes.querySelector('legend')!.after(custom);
+  expandable(ui.palettes, 'palette-option', 'colors');
+  expandable(ui.fonts, 'font-option', 'fonts');
 }
+
+/** How many choices a picker shows until it's expanded: two rows. */
+const PICKER_ROWS = 6;
+
+/** Shows a picker's first choices (and the one chosen), with a button for the rest. */
+function expandable(fieldset: HTMLFieldSetElement, optionClass: string, what: string) {
+  const options = [...fieldset.querySelectorAll<HTMLElement>(`.${optionClass}:not(#customPalette)`)];
+  const extra = options.slice(PICKER_ROWS);
+  if (!extra.length) return;
+  for (const o of extra) o.classList.add('extra');
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'linkish muted show-more';
+  const set = (open: boolean) => {
+    fieldset.classList.toggle('open', open);
+    button.setAttribute('aria-expanded', String(open));
+    button.textContent = open ? `Fewer ${what}` : `${extra.length} more ${what}`;
+  };
+  button.addEventListener('click', () => set(!fieldset.classList.contains('open')));
+  set(false);
+  fieldset.append(button);
+}
+
+/** Offers a look's own palette among the palettes (or hides it, for null). */
+function setCustomPalette(p: CustomPalette | null) {
+  customPalette = p;
+  const label = $('customPalette');
+  label.hidden = !p;
+  if (!p) {
+    if (selected('palette') === 'custom') document.querySelector<HTMLInputElement>('input[name=palette]:not([value=custom])')!.checked = true;
+    return;
+  }
+  const swatch = label.querySelector<HTMLElement>('.swatch')!;
+  swatch.style.background = p.background;
+  swatch.replaceChildren(
+    ...p.colors.slice(0, 6).map((c) => {
+      const i = document.createElement('i');
+      i.style.background = c;
+      return i;
+    }),
+  );
+  label.querySelector('.name')!.textContent = p.label ?? 'Custom';
+}
+
+const paletteLabel = (p: PaletteName | CustomPalette) => (typeof p === 'string' ? PALETTES[p].label : (p.label ?? 'Custom'));
 
 const selected = (name: string) => (document.querySelector(`input[name=${name}]:checked`) as HTMLInputElement).value;
 
@@ -176,65 +251,46 @@ const controlEls = () =>
   [...ui.createPane.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select')].filter(
     (el) => el !== ui.files && !ui.paste.contains(el),
   );
-const isToggle = (el: HTMLInputElement | HTMLSelectElement): el is HTMLInputElement =>
-  el instanceof HTMLInputElement && (el.type === 'radio' || el.type === 'checkbox');
 
-function saveControls(): Controls {
-  return controlEls().map((el) => (isToggle(el) ? el.checked : el.value));
+/** Which page this is: the front page, an example's page or Make your own (marked on <html> by the build and the dev server). */
+type Page = 'home' | 'example' | 'create';
+const page = (document.documentElement.dataset.page ?? 'home') as Page;
+/** The site's root, from this page: example pages are two folders down, Make your own one. */
+const siteRoot = new URL(document.documentElement.dataset.root ?? './', location.href);
+const exampleUrl = (ex: Example) => new URL(`examples/${ex.id}/`, siteRoot).href;
+function createUrl(from?: Example | null): string {
+  const url = new URL('create/', siteRoot);
+  if (from) url.searchParams.set('from', from.id);
+  return url.href;
 }
 
-function restoreControls(saved: Controls) {
-  controlEls().forEach((el, i) => {
-    if (isToggle(el)) el.checked = saved[i] as boolean;
-    else el.value = saved[i] as string;
-  });
-  syncControls();
-}
-
+/** Sets the page up for looking at an example, or for making your own. */
 function setView(next: View) {
-  if (view === 'create' && next !== 'create') {
-    createDocs = docs;
-    createControls = saveControls();
-  }
   view = next;
-  ui.tabExamples.setAttribute('aria-selected', String(next === 'examples'));
-  ui.tabCreate.setAttribute('aria-selected', String(next === 'create'));
-  ui.examplesPane.hidden = next !== 'examples';
-  ui.createPane.hidden = next !== 'create';
+  // The settings panel only shows under Make your own (see style.css).
   document.body.dataset.view = next;
-  const url = new URL(location.href);
-  url.hash = next === 'create' ? 'create' : '';
-  if (next === 'examples') url.searchParams.set('example', example.id);
-  else url.searchParams.delete('example');
-  history.replaceState(null, '', url);
-  if (next === 'examples') {
-    showExample(example);
-  } else {
-    if (createControls) restoreControls(createControls);
-    docs = createDocs;
-    storm = null;
-    docsChanged();
-  }
+  ui.backExamples.hidden = next !== 'create';
+  ui.tweak.hidden = next !== 'examples';
+  ui.aboutExample.hidden = next !== 'examples';
 }
 
 async function showExample(ex: Example) {
   example = ex;
-  ui.examples.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === ex.id)));
-  if (view !== 'examples') return;
-  const url = new URL(location.href);
-  url.searchParams.set('example', ex.id);
-  history.replaceState(null, '', url);
+  ui.tweak.href = createUrl(ex);
   applyLook(ex.look);
   explainLook(ex.look);
+  showSource(ex);
   storm = null;
   docs = [];
+  exampleData = null;
+  categories = categoryColors = {};
   renderSkeleton(ex.docs.length);
   showHeading();
   setStatus('Loading example…', 'busy');
   try {
-    const loaded = await loadExampleDocs(ex);
-    if (view !== 'examples' || example !== ex) return; // moved on meanwhile
-    docs = loaded;
+    const loaded = await loadExample(ex);
+    exampleData = loaded;
+    ({ docs, categories, categoryColors } = loaded);
     docsChanged();
   } catch (err) {
     track('Error', { kind: 'example' });
@@ -242,49 +298,74 @@ async function showExample(ex: Example) {
   }
 }
 
-/** Opens an example under Make your own, with its documents and look, to change or download. */
-async function tweakExample(ex: Example) {
-  track('Example Tweak', { example: ex.id });
-  example = ex;
-  const loaded = await loadExampleDocs(ex);
-  applyLook(ex.look);
-  createControls = saveControls();
-  createDocs = loaded;
+/** Make your own, started from an example (create/?from=<id>): its documents and look, to change or replace. */
+async function startFromExample(ex: Example) {
   createFrom = ex;
-  view = 'examples'; // so setView doesn't save the old create state over this
-  setView('create');
+  ui.backExamples.href = exampleUrl(ex);
+  ui.backExamples.textContent = `← ${ex.title}`;
+  applyLook(ex.look);
+  showHeading();
+  renderSkeleton(ex.docs.length);
+  setStatus('Loading example…', 'busy');
+  try {
+    ({ docs, categories, categoryColors } = await loadExample(ex));
+    syncControls();
+    docsChanged();
+  } catch (err) {
+    track('Error', { kind: 'example' });
+    setStatus(`Couldn’t load the example: ${err instanceof Error ? err.message : String(err)}`, 'error');
+  }
 }
 
 /** Sets the panel's controls to an example's look. */
-function applyLook({ font, options: o }: ExampleLook) {
+function applyLook({ font, language, options: o }: ExampleLook) {
   const check = (name: string, value: string) => {
     const input = document.querySelector<HTMLInputElement>(`input[name=${name}][value="${value}"]`);
     if (input) input.checked = true;
   };
   check('font', font);
-  check('palette', o.palette);
+  if (typeof o.palette === 'string') {
+    setCustomPalette(null);
+    check('palette', o.palette);
+  } else {
+    setCustomPalette(o.palette);
+    check('palette', 'custom');
+  }
   check('markShared', o.markShared);
-  check('colorBy', 'random');
+  check('colorBy', o.colorBy ?? 'random');
   ui.words.value = String(o.maxWords);
   ui.distinct.value = String(Math.round(o.distinctiveness * 100));
   ui.contrast.value = String(Math.round(o.sizeExponent * 100));
   ui.vertical.value = String(Math.round(o.verticalShare * VERTICAL_STEPS));
-  ui.aspect.value = `${o.width}x${o.height}`;
+  exactVertical = { shown: ui.vertical.value, share: o.verticalShare };
+  // A cloud size the menu doesn't have is added to it, for this look.
+  ui.aspect.querySelectorAll('option[data-look]').forEach((op) => op.remove());
+  const size = `${o.width}x${o.height}`;
+  if (![...ui.aspect.options].some((op) => op.value === size)) {
+    const op = new Option(`This example’s (${o.width}×${o.height})`, size);
+    op.dataset.look = '';
+    ui.aspect.add(op);
+  }
+  ui.aspect.value = size;
   ui.seed.value = String(o.seed);
   ui.stop.value = '';
-  ui.language.value = 'english';
+  ui.language.value = language ?? 'english';
   ui.fade.checked = false;
+  wordPadding = o.wordPadding ?? 0;
   syncControls();
 }
 
 const sizeLabel = (c: number) => (c < 100 ? 'Gentle' : c === 100 ? 'Original' : 'Dramatic');
 const verticalLabel = (v: number) => (v === 0 ? 'None' : v === VERTICAL_STEPS ? 'All' : `${Math.round((100 * v) / VERTICAL_STEPS)}%`);
+const shareLabel = (share: number) => (share === 0 ? 'None' : share === 1 ? 'All' : `${Math.round(100 * share)}%`);
+const COLOR_LABELS = { random: 'Palette', category: 'Category', peak: 'Peak cloud' };
 
 /** Spells out an example's settings and what each one does. */
 function explainLook({ font, options: o }: ExampleLook) {
   const d = Math.round(o.distinctiveness * 100);
   const f = fontById(font);
   const shape = [...ui.aspect.options].find((op) => op.value === `${o.width}x${o.height}`)?.text ?? `${o.width}×${o.height}`;
+  const colorBy = o.colorBy ?? 'random';
   const rows: [string, string, string][] = [
     ['Words per cloud', String(o.maxWords), 'How many words to draw from each document. Common words like “the” are left out.'],
     [
@@ -295,15 +376,16 @@ function explainLook({ font, options: o }: ExampleLook) {
         : 'Gives a boost to words a document uses more than the others do. Turn it up to see names and topics, down to see the vocabulary they share.',
     ],
     ['Shared words', MARK_LABELS[o.markShared], MARK_HINTS[o.markShared]],
-    ['Colors', PALETTES[o.palette].label, 'A shared word has the same color in every cloud.'],
+    ['Color words by', COLOR_LABELS[colorBy], colorBy === 'category' ? 'Each word takes its category’s color, from the table’s category and color columns.' : COLOR_HINTS[colorBy]],
+    ['Colors', paletteLabel(o.palette), typeof o.palette === 'string' ? 'A shared word has the same color in every cloud.' : 'This example’s own background and colors.'],
     ['Font', f.label, f.note + '.'],
     ['Size differences', sizeLabel(Math.round(o.sizeExponent * 100)), 'How much bigger the most frequent words get.'],
-    ['Vertical words', verticalLabel(Math.round(o.verticalShare * VERTICAL_STEPS)), 'How many words are turned sideways. A few help the clouds pack tighter.'],
+    ['Vertical words', shareLabel(o.verticalShare), 'How many words are turned sideways. A few help the clouds pack tighter.'],
     ['Cloud shape', shape, ''],
     ['Layout number (seed)', String(o.seed), 'Picks one of many possible layouts. The same number always gives the same one.'],
   ];
   ui.explain.replaceChildren(
-    ...rows.flatMap(([term, value, note]) => {
+    ...rows.map(([term, value, note]) => {
       const dt = document.createElement('dt');
       dt.textContent = term;
       const dd = document.createElement('dd');
@@ -315,44 +397,53 @@ function explainLook({ font, options: o }: ExampleLook) {
         span.textContent = note;
         dd.append(span);
       }
-      return [dt, dd];
+      const row = document.createElement('div');
+      row.append(dt, dd);
+      return row;
     }),
   );
 }
 
-function exampleCard(ex: Example): HTMLButtonElement {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.className = 'example-card';
-  b.dataset.id = ex.id;
-  b.setAttribute('aria-pressed', 'false');
-  const title = document.createElement('strong');
-  title.textContent = ex.title;
-  const meta = document.createElement('span');
-  meta.textContent = `${ex.docs.length} clouds · ${fontById(ex.look.font).label} · ${PALETTES[ex.look.options.palette].label}`;
-  b.append(title, meta);
+/** Where the example comes from, and the table to download if it has one. */
+function showSource(ex: Example) {
+  ui.dlCsv.hidden = ex.kind !== 'table';
+  const a = document.createElement('a');
+  a.href = ex.source.url;
+  a.rel = 'noopener';
+  a.textContent = ex.source.text;
+  ui.source.replaceChildren(ex.kind === 'table' ? 'Data: ' : 'Texts: ', a, ` (${ex.source.license})`);
+}
+
+/** A gallery card: a picture of the storm, how many clouds, and what it shows off. A link to the example's page. */
+function galleryCard(ex: Example): HTMLAnchorElement {
+  const b = document.createElement('a');
+  b.className = 'gcard';
+  b.href = exampleUrl(ex);
+  b.dataset.kind = ex.kind;
+  if (page === 'example' && ex === example) b.setAttribute('aria-current', 'page');
+  const background = resolvePalette(ex.look.options.palette).background;
+  b.innerHTML =
+    `<span class="thumb"><img alt="" loading="lazy" decoding="async" width="640" height="480" /></span>` +
+    `<span class="gcard-body"><span class="tag"></span><strong></strong><span class="tagline"></span></span>`;
+  b.querySelector<HTMLElement>('.thumb')!.style.background = background;
+  b.querySelector<HTMLImageElement>('img')!.src = new URL(`gallery/${ex.id}.webp`, siteRoot).href;
+  b.querySelector('.tag')!.textContent = `${ex.docs.length} clouds`;
+  b.querySelector('strong')!.textContent = ex.title;
+  b.querySelector('.tagline')!.textContent = ex.tagline;
   return b;
 }
 
+/** The gallery in two groups: texts, and tables of results. */
 function buildExampleLists() {
-  ui.examples.replaceChildren(
-    ...EXAMPLES.map((ex) => {
-      const b = exampleCard(ex);
-      b.onclick = () => {
-        track('Example View', { example: ex.id, how: 'picked' });
-        showExample(ex);
-      };
-      return b;
-    }),
-  );
-  ui.startFrom.replaceChildren(
-    ...EXAMPLES.map((ex) => {
-      const b = exampleCard(ex);
-      b.removeAttribute('aria-pressed');
-      b.onclick = () => tweakExample(ex);
-      return b;
-    }),
-  );
+  const group = (kind: Example['kind'], title: string) => {
+    const g = document.createElement('div');
+    g.className = 'gallery-group';
+    const h = document.createElement('h3');
+    h.textContent = title;
+    g.append(h, ...EXAMPLES.filter((e) => e.kind === kind).map(galleryCard));
+    return g;
+  };
+  ui.galleryGrid.replaceChildren(group('text', 'Texts side by side'), group('table', 'Surveys and data'));
 }
 
 // ---------- Documents ----------
@@ -414,23 +505,18 @@ function addPasted() {
  * documents replace the others instead, keep the table's order and bring its categories.
  */
 function addDocs(added: Doc[], table?: { categories: Record<string, string>; categoryColors: Record<string, string> }) {
-  if (view !== 'create') {
-    // Dropping files while looking at examples starts your own storm, in the example's look.
-    createControls = saveControls();
-    createDocs = [];
-    createFrom = null;
-    view = 'examples';
-    setView('create');
-  }
   // Your own files replace an example's documents rather than mixing with them.
   docs = table ? added : mergeDocs(createFrom ? [] : docs, added);
   if (table) {
     categories = table.categories;
     categoryColors = table.categoryColors;
-    // A table with categories is colored by them, unless you chose otherwise.
-    const by = Object.keys(categories).length ? 'category' : selected('colorBy') === 'category' ? 'random' : selected('colorBy');
-    document.querySelector<HTMLInputElement>(`input[name=colorBy][value="${by}"]`)!.checked = true;
+  } else if (createFrom) {
+    // Your files replace the example's, and its categories with them.
+    categories = categoryColors = {};
   }
+  // A table with categories is colored by them, and words without categories by the palette.
+  const by = Object.keys(categories).length ? (table ? 'category' : selected('colorBy')) : selected('colorBy') === 'category' ? 'random' : selected('colorBy');
+  document.querySelector<HTMLInputElement>(`input[name=colorBy][value="${by}"]`)!.checked = true;
   createFrom = null;
   syncControls();
   docsChanged();
@@ -478,23 +564,24 @@ function docsChanged() {
 // ---------- Options ----------
 
 function readOptions(): Partial<StormOptions> {
-  const mode = selected('mode') as StormOptions['mode'];
+  const mode = stormMode();
   const [width, height] = ui.aspect.value.split('x').map(Number);
   const hidden = view === 'examples' ? example.look.ignore : (createFrom?.look.ignore ?? []);
-  const ownData = view === 'create' && !createFrom;
   const colorBy = selected('colorBy') as StormOptions['colorBy'];
+  const palette = selected('palette');
   return {
     mode,
     maxWords: Number(ui.words.value),
     distinctiveness: Number(ui.distinct.value) / 100,
     sizeExponent: Number(ui.contrast.value) / 100,
-    verticalShare: Number(ui.vertical.value) / VERTICAL_STEPS,
+    verticalShare: exactVertical?.shown === ui.vertical.value ? exactVertical.share : Number(ui.vertical.value) / VERTICAL_STEPS,
     // Warm/cool picks colors itself, so it gives way to coloring by category or peak.
     markShared: colorBy !== 'random' && selected('markShared') === 'warmth' ? 'none' : (selected('markShared') as StormOptions['markShared']),
     fadeCommonWords: ui.fade.checked,
-    palette: selected('palette') as PaletteName,
+    palette: palette === 'custom' && customPalette ? customPalette : (palette as PaletteName),
     colorBy,
-    ...(colorBy === 'category' ? { categories: ownData ? categories : {}, categoryColors: ownData ? categoryColors : {} } : {}),
+    ...(colorBy === 'category' ? { categories, categoryColors } : {}),
+    wordPadding,
     // An example's own ignore list applies too, without filling the field.
     extraStopwords: [...ui.stop.value.split(/[\s,;]+/).filter(Boolean), ...hidden],
     width,
@@ -505,9 +592,10 @@ function readOptions(): Partial<StormOptions> {
 }
 
 function syncControls() {
-  const mode = selected('mode') as StormOptions['mode'];
+  const mode = stormMode();
   ui.fadeRow.hidden = mode !== 'coordinated';
   ui.wordsOut.textContent = ui.words.value;
+  ui.modehint.textContent = MODE_HINTS[mode];
   const mark = selected('markShared') as StormOptions['markShared'];
   const font = fontById(selected('font'));
   ui.markhint.textContent =
@@ -517,10 +605,11 @@ function syncControls() {
   const d = Number(ui.distinct.value);
   ui.distinctOut.textContent = d === 0 ? 'Off' : `${d}%`;
   ui.contrastOut.textContent = sizeLabel(Number(ui.contrast.value));
-  ui.verticalOut.textContent = verticalLabel(Number(ui.vertical.value));
+  ui.verticalOut.textContent =
+    exactVertical?.shown === ui.vertical.value ? shareLabel(exactVertical.share) : verticalLabel(Number(ui.vertical.value));
   ui.languageHint.textContent = LANGUAGE_HINTS[ui.language.value as Language];
   const colorBy = selected('colorBy') as StormOptions['colorBy'];
-  const hasCategories = view === 'create' && !createFrom && Object.keys(categories).length > 0;
+  const hasCategories = Object.keys(categories).length > 0;
   ui.colorhint.textContent =
     colorBy === 'category' && !hasCategories
       ? 'Add a .csv file with a category column to color words by category.'
@@ -572,7 +661,7 @@ function run() {
           documents: documentsBucket(docs.length),
           words: wordsBucket(docs.reduce((n, d) => n + docWords(d), 0)),
           language: ui.language.value,
-          mode: selected('mode'),
+          mode: stormMode(),
           seconds: secondsBucket(ms),
         });
       }
@@ -615,7 +704,7 @@ function setColumns(n: number) {
 function renderSkeleton(n: number) {
   ui.empty.hidden = true;
   ui.toolbar.hidden = false;
-  ui.actions.hidden = true;
+  ui.dlMenu.hidden = true;
   const [w, h] = ui.aspect.value.split('x');
   ui.grid.style.setProperty('--aspect', `${w} / ${h}`);
   setColumns(n);
@@ -627,11 +716,19 @@ function renderSkeleton(n: number) {
 
 function render() {
   const nothing = view === 'create' && docs.length === 0;
+  const poster = showingPoster();
   ui.empty.hidden = !nothing;
   ui.toolbar.hidden = nothing;
-  ui.actions.hidden = !storm || view !== 'create';
+  ui.dlMenu.hidden = !storm;
   ui.regen.hidden = false;
   document.getElementById('focusbar')!.hidden = nothing;
+  ui.grid.hidden = poster;
+  ui.posterView.hidden = !poster;
+  if (poster) ui.legend.hidden = true;
+  if (storm && poster) {
+    renderPoster(storm);
+    return;
+  }
   if (!storm) {
     if (nothing) ui.grid.replaceChildren();
     ui.legend.hidden = true;
@@ -647,7 +744,7 @@ function render() {
       const own = cloud.words.length - shared;
       return (
         `<figure class="cloud"><div class="art">${cloudToSvg(cloud, s.width, s.height, { font: stormFont.spec })}</div>` +
-        `<figcaption><span class="cname"></span><small>${shared} shared · ${own} only here</small></figcaption></figure>`
+        `<figcaption title="${shared} shared with other clouds, ${own} only here"><span class="cname"></span></figcaption></figure>`
       );
     })
     .join('');
@@ -655,58 +752,131 @@ function render() {
   ui.legend.hidden = s.legend.length === 0;
   ui.legend.replaceChildren(
     ...s.legend.map((e) => {
-      const item = document.createElement('span');
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.dataset.legend = e.color;
+      item.setAttribute('aria-pressed', 'false');
       const swatch = document.createElement('i');
       swatch.style.background = e.color;
       item.append(swatch, e.label);
       return item;
     }),
   );
-  focusWord(pinned && s.clouds.some((c) => c.words.some((w) => w.text === pinned)) ? pinned : null);
+  showFocus(keptFocus(s));
 }
 
+/** Poster shape for this screen: tall for phones held upright, wide otherwise. */
+const tallScreen = matchMedia('(max-width: 720px)');
+const posterShape = (): 'tall' | 'wide' => (tallScreen.matches ? 'tall' : 'wide');
+
+/** The example's poster, drawn live from the storm on show (so it always matches it), as an SVG that fits the column. */
+function renderPoster(s: Storm) {
+  const font = stormFont.spec;
+  const shape = posterShape();
+  const measurer = createCanvasMeasurer((w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }), font);
+  const poster = layoutPoster(s, measurer, {
+    font,
+    shape,
+    columns: example.poster?.columns?.[shape],
+    sections: example.poster?.sections,
+    title: example.poster?.title ?? example.title,
+    subtitle: example.poster?.subtitle,
+    footnote: example.poster?.footnote,
+  });
+  ui.posterView.innerHTML = posterToSvg(poster, { font });
+  const svg = ui.posterView.querySelector('svg')!;
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', `Poster: ${example.poster?.title ?? example.title}`);
+  ui.posterView.dataset.shape = shape;
+  showFocus(keptFocus(s));
+}
+tallScreen.addEventListener('change', () => storm && showingPoster() && renderPoster(storm));
+
 // ---------- Highlighting ----------
+
+/** What's highlighted: a word in every cloud, or every word of a legend's color (a category, or the cloud words peak in). */
+type Focus = { word: string } | { color: string };
+const sameFocus = (a: Focus | null, b: Focus | null) =>
+  !!a && !!b && ('word' in a ? 'word' in b && a.word === b.word : 'color' in b && a.color === b.color);
+
+/** Where words and legends are drawn: the clouds, the poster and the legend under the clouds. */
+const focusAreas = () => [ui.grid, ui.posterView, ui.legend];
 
 const highlight = document.createElement('style');
 document.head.append(highlight);
 
-function focusWord(word: string | null) {
+/** The pinned focus, if the storm on show still has it. */
+function keptFocus(s: Storm): Focus | null {
+  const p = pinned;
+  if (!p) return null;
+  if ('word' in p) return s.clouds.some((c) => c.words.some((w) => w.text === p.word)) ? p : null;
+  return s.legend.some((e) => e.color === p.color) ? p : null;
+}
+
+function showFocus(focus: Focus | null) {
   ui.unpin.hidden = !pinned;
-  if (!word || !storm) {
+  const s = storm;
+  if (!focus || !s) {
     highlight.textContent = '';
-    ui.grid.classList.remove('focusing');
+    for (const el of focusAreas()) el.classList.remove('focusing');
+    for (const b of ui.legend.querySelectorAll('[aria-pressed]')) b.setAttribute('aria-pressed', 'false');
     ui.focus.textContent = focusHint();
     ui.focus.classList.remove('active');
     return;
   }
-  ui.grid.classList.add('focusing');
-  highlight.textContent = `#grid.focusing text[data-word="${CSS.escape(word)}"] { opacity: 1; }`;
-  const n = storm.clouds.filter((c) => c.words.some((w) => w.text === word)).length;
-  const where = n === storm.clouds.length ? 'every cloud' : n === 1 ? 'only one cloud' : `${n} of ${storm.clouds.length} clouds`;
-  ui.focus.innerHTML = '';
+  for (const el of focusAreas()) el.classList.add('focusing');
+  const isPinned = sameFocus(focus, pinned);
   const chip = document.createElement('strong');
-  chip.textContent = word;
-  ui.focus.append(chip, ` appears in ${where}${pinned === word ? ' · pinned' : ''}`);
+  const clouds = (n: number) => (n === s.clouds.length ? 'every cloud' : n === 1 ? 'only one cloud' : `${n} of ${s.clouds.length} clouds`);
+  if ('word' in focus) {
+    highlight.textContent = `:is(#grid, #posterView).focusing text[data-word="${CSS.escape(focus.word)}"] { opacity: 1; }`;
+    chip.textContent = focus.word;
+    const n = s.clouds.filter((c) => c.words.some((w) => w.text === focus.word)).length;
+    ui.focus.replaceChildren(chip, ` appears in ${clouds(n)}${isPinned ? ' · pinned' : ''}`);
+  } else {
+    const color = CSS.escape(focus.color);
+    // The color's words, and its legend entry; the other entries fade.
+    highlight.textContent =
+      `:is(#grid, #posterView).focusing text[data-word][fill="${color}"] { opacity: 1; }` +
+      `:is(#posterView, #legend).focusing [data-legend]:not([data-legend="${color}"]) { opacity: 0.35; }`;
+    for (const b of ui.legend.querySelectorAll('[data-legend]')) b.setAttribute('aria-pressed', String(isPinned && b.getAttribute('data-legend') === focus.color));
+    const entry = s.legend.find((e) => e.color === focus.color);
+    const words = new Set(s.clouds.flatMap((c) => c.words.filter((w) => w.color === focus.color).map((w) => w.text)));
+    const n = s.clouds.filter((c) => c.words.some((w) => w.color === focus.color)).length;
+    chip.textContent = entry?.label ?? '';
+    const what = s.options.colorBy === 'peak' ? ` ${words.size === 1 ? 'word is' : 'words are'} biggest in ` : '';
+    ui.focus.replaceChildren(
+      ...(what ? [`${words.size}${what}`, chip, isPinned ? ' · pinned' : ''] : [chip, ` has ${words.size} ${words.size === 1 ? 'word' : 'words'}, in ${clouds(n)}${isPinned ? ' · pinned' : ''}`]),
+    );
+  }
   ui.focus.classList.add('active');
 }
 
-const wordAt = (e: Event) => (e.target as Element).closest('text[data-word]')?.getAttribute('data-word') ?? null;
+/** The word or legend entry under the pointer. */
+function focusAt(e: Event): Focus | null {
+  const el = (e.target as Element).closest('[data-word], [data-legend]');
+  if (!el) return null;
+  const word = el.getAttribute('data-word');
+  return word !== null ? { word } : { color: el.getAttribute('data-legend')! };
+}
 
-ui.grid.addEventListener('pointerover', (e) => {
-  if (!pinned) focusWord(wordAt(e));
-});
-ui.grid.addEventListener('pointerleave', () => {
-  if (!pinned) focusWord(null);
-});
-ui.grid.addEventListener('click', (e) => {
-  const word = wordAt(e);
-  pinned = word && word !== pinned ? word : null;
-  if (pinned) track('Word Pin');
-  focusWord(pinned ?? word);
-});
+for (const area of focusAreas()) {
+  area.addEventListener('pointerover', (e) => {
+    if (!pinned) showFocus(focusAt(e));
+  });
+  area.addEventListener('pointerleave', () => {
+    if (!pinned) showFocus(null);
+  });
+  area.addEventListener('click', (e) => {
+    const focus = focusAt(e);
+    pinned = focus && !sameFocus(focus, pinned) ? focus : null;
+    if (pinned) track('word' in pinned ? 'Word Pin' : 'Legend Pin');
+    showFocus(pinned ?? focus);
+  });
+}
 ui.unpin.onclick = () => {
   pinned = null;
-  focusWord(null);
+  showFocus(null);
 };
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && pinned) ui.unpin.click();
@@ -725,7 +895,9 @@ function download(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
-const zipName = (kind: string) => `${createFrom?.id ?? 'wordstorm'}-${kind}.zip`;
+/** Downloads are named after the example they come from, if any. */
+const fileBase = () => (view === 'examples' ? example.id : (createFrom?.id ?? 'wordstorm'));
+const zipName = (kind: string) => `${fileBase()}-${kind}.zip`;
 
 /** Each cloud as a standalone SVG in the shared, cropped frame, with its background and the font embedded. */
 async function cloudSvgs(s: Storm): Promise<string[]> {
@@ -750,8 +922,9 @@ async function svgToPng(svg: string, scale = 2): Promise<Uint8Array> {
   return new Uint8Array(await blob.arrayBuffer());
 }
 
-function trackDownload(format: 'svg' | 'png' | 'json' | 'poster', s: Storm) {
-  track('Download', { format, from: createFrom?.id ?? 'own', documents: documentsBucket(s.clouds.length) });
+function trackDownload(format: 'svg' | 'png' | 'json' | 'poster' | 'csv', s: Storm | null) {
+  const from = view === 'examples' ? example.id : (createFrom?.id ?? 'own');
+  track('Download', { format, from, documents: documentsBucket(s?.clouds.length ?? docs.length) });
 }
 
 async function withBusy(button: HTMLButtonElement, task: () => Promise<void>) {
@@ -788,36 +961,78 @@ ui.dlPng.onclick = () =>
     download(new Blob([zipSync(files)], { type: 'application/zip' }), zipName('png'));
     trackDownload('png', s);
   });
-ui.dlPoster.onclick = () =>
+/** The example whose poster text to start from: the one on show, or the one Make your own started from. */
+const posterExample = () => (view === 'examples' ? example : createFrom);
+
+ui.dlPoster.onclick = () => {
+  if (!storm) return;
+  const ex = posterExample();
+  ui.posterTitle.value = ex?.poster?.title ?? ui.title.textContent ?? '';
+  ui.posterSubtitle.value = ex?.poster?.subtitle ?? '';
+  ui.posterFootnote.value = ex?.poster?.footnote ?? '';
+  // Tall for phones, wide for screens, to start with.
+  const shape = matchMedia('(max-width: 720px)').matches ? 'tall' : 'wide';
+  document.querySelector<HTMLInputElement>(`input[name=posterShape][value=${shape}]`)!.checked = true;
+  ui.posterDialog.showModal();
+};
+ui.posterForm.addEventListener('submit', (e) => {
+  if ((e.submitter as HTMLButtonElement | null)?.value !== 'download') return;
   withBusy(ui.dlPoster, async () => {
     if (!storm) return;
     const s = storm;
     const font = stormFont.spec;
+    const shape = selected('posterShape') as 'tall' | 'wide';
     const canvas = () => document.createElement('canvas');
     const measurer = createCanvasMeasurer((w, h) => Object.assign(canvas(), { width: w, height: h }), font);
-    const poster = layoutPoster(s, measurer, { font, title: ui.title.textContent || undefined, footnote: 'Made with Word Storms · wordstorms.org' });
+    const text = (v: string) => v.trim() || undefined;
+    const poster = layoutPoster(s, measurer, {
+      font,
+      shape,
+      columns: posterExample()?.poster?.columns?.[shape],
+      sections: posterExample()?.poster?.sections,
+      title: text(ui.posterTitle.value),
+      subtitle: text(ui.posterSubtitle.value),
+      footnote: text(ui.posterFootnote.value),
+    });
     const scale = 2;
     const c = Object.assign(canvas(), { width: Math.round(poster.width * scale), height: Math.round(poster.height * scale) });
     drawPoster(c.getContext('2d') as unknown as PosterContext, poster, font, { scale });
     const blob = await new Promise<Blob | null>((resolve) => c.toBlob(resolve, 'image/png'));
     if (!blob) throw new Error('Could not draw the poster');
-    download(blob, `${createFrom?.id ?? (view === 'examples' ? example.id : 'wordstorm')}-poster.png`);
+    download(blob, `${fileBase()}-poster-${shape}.png`);
     trackDownload('poster', s);
   });
+});
 ui.dlJson.onclick = () => {
   if (!storm) return;
   download(
     new Blob([stormToJson(storm, { font: { id: stormFont.id, ...stormFont.spec } })], { type: 'application/json' }),
-    `${createFrom?.id ?? 'wordstorm'}.json`,
+    `${fileBase()}.json`,
   );
   trackDownload('json', storm);
 };
 
 // ---------- Wiring ----------
 
-ui.tabExamples.onclick = () => view !== 'examples' && setView('examples');
-ui.tabCreate.onclick = () => view !== 'create' && setView('create');
-ui.tweak.onclick = () => tweakExample(example);
+ui.tweak.addEventListener('click', () => track('Example Tweak', { example: example.id }));
+// The download menu closes once you pick something, or click elsewhere.
+ui.dlMenu.addEventListener('click', (e) => {
+  if ((e.target as Element).closest('.menu-list button')) ui.dlMenu.open = false;
+});
+document.addEventListener('click', (e) => {
+  if (ui.dlMenu.open && !ui.dlMenu.contains(e.target as Node)) ui.dlMenu.open = false;
+});
+ui.dlCsv.onclick = () => {
+  if (example.kind !== 'table' || !exampleData?.csv) return;
+  download(new Blob([exampleData.csv], { type: 'text/csv' }), example.csv);
+  trackDownload('csv', storm);
+};
+ui.sampleCsv.onclick = async () => {
+  const sample = EXAMPLES.find((e) => e.kind === 'table' && e.id === 'cuisines')!;
+  const { csv } = await loadExample(sample);
+  if (csv && sample.kind === 'table') download(new Blob([csv], { type: 'text/csv' }), sample.csv);
+};
+ui.vertical.addEventListener('input', () => (exactVertical = null));
 ui.browse.onclick = () => ui.files.click();
 ui.pasteAdd.onclick = addPasted;
 ui.pasteText.addEventListener('keydown', (e) => {
@@ -828,12 +1043,6 @@ ui.pasteOpen.onclick = () => {
   ui.paste.scrollIntoView({ block: 'nearest' });
   ui.pasteText.focus();
 };
-window.addEventListener('hashchange', () => {
-  if (location.hash === '#create' && view !== 'create') setView('create');
-  else if (location.hash === '#examples' && view !== 'examples') setView('examples');
-  if (location.hash === '#create' || location.hash === '#examples') document.querySelector('.intro')?.scrollIntoView();
-});
-
 ui.files.addEventListener('change', () => {
   if (ui.files.files) addFiles(ui.files.files, 'files');
   ui.files.value = '';
@@ -849,11 +1058,15 @@ for (const target of [ui.drop, $('bigdrop')]) {
     target.addEventListener(type, () => target.classList.remove('over'));
   }
 }
-// Dropping anywhere on the page works too.
+// Under Make your own, dropping anywhere on the page works too.
 document.addEventListener('dragover', (e) => e.preventDefault());
 document.addEventListener('drop', (e) => {
   e.preventDefault();
-  if (e.dataTransfer?.files.length) addFiles(e.dataTransfer.files, 'drop');
+  if (page === 'create' && e.dataTransfer?.files.length) addFiles(e.dataTransfer.files, 'drop');
+});
+// Your own files only live in this page, so ask before leaving it with them.
+window.addEventListener('beforeunload', (e) => {
+  if (page === 'create' && docs.length && !createFrom) e.preventDefault();
 });
 
 ui.clear.onclick = () => {
@@ -888,8 +1101,16 @@ ui.copyCite.onclick = async () => {
 buildPickers();
 buildExampleLists();
 document
-  .querySelectorAll('input[name=mode], input[name=font], input[name=palette], input[name=markShared], input[name=colorBy]')
+  .querySelectorAll('input[name=font], input[name=palette], input[name=markShared], input[name=colorBy]')
   .forEach((r) => r.addEventListener('change', optionsChanged));
+document.querySelectorAll('input[name=mode]').forEach((r) => r.addEventListener('change', optionsChanged));
+// Poster or clouds: the same storm, drawn another way. The poster comes first; #clouds links to the clouds.
+document.querySelectorAll('input[name=show]').forEach((r) =>
+  r.addEventListener('change', () => {
+    history.replaceState(null, '', showingPoster() ? location.pathname + location.search : '#clouds');
+    render();
+  }),
+);
 // Which settings people change, on release for sliders. The ignore list and layout number send only their name.
 const NAMED_CHOICES = new Set(['mode', 'font', 'palette', 'markShared', 'colorBy', 'language', 'aspect']);
 for (const el of controlEls()) {
@@ -906,13 +1127,30 @@ for (const type of ['click', 'auxclick']) {
   });
 }
 
+// Links between pages are written relative to the site's root; make them so from this page too.
+for (const a of document.querySelectorAll<HTMLAnchorElement>('a[href^="./"]')) a.href = new URL(a.getAttribute('href')!, siteRoot).href;
+
 syncControls();
-setupComparison($('cmpStorm'), $('cmpSeparate'), $('cmpStatus'));
-// Start on an example (?example=<id> picks one) so the page shows what it does, or on #create.
-example = exampleById(new URLSearchParams(location.search).get('example')) ?? DEFAULT_EXAMPLE;
-view = 'examples';
-if (location.hash === '#create') setView('create');
-else {
+if (page === 'home') {
+  // Older links: ?example=<id> and #create have their own pages now.
+  const old = exampleById(new URLSearchParams(location.search).get('example'));
+  if (old) location.replace(exampleUrl(old));
+  else if (location.hash === '#create') location.replace(createUrl());
+  window.addEventListener('hashchange', () => location.hash === '#create' && location.replace(createUrl()));
+  setupComparison($('cmpStorm'), $('cmpSeparate'), $('cmpStatus'));
+} else if (page === 'example') {
   setView('examples');
+  // An example opens on its poster (#clouds on its clouds); one without poster text shows only clouds.
+  ui.showSwitch.hidden = !example.poster;
+  if (location.hash === '#clouds') $<HTMLInputElement>('show-c').checked = true;
+  // More examples to look at, under this one.
+  ui.workspace.after(ui.gallery);
+  ui.gallery.querySelector('h2')!.textContent = 'More examples';
+  showExample(example);
   track('Example View', { example: example.id, how: 'landed' });
+} else {
+  setView('create');
+  const from = exampleById(new URLSearchParams(location.search).get('from'));
+  if (from) startFromExample(from);
+  else docsChanged();
 }

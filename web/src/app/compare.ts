@@ -6,7 +6,7 @@ import type { Cloud, StormOptions } from '../core/storm.ts';
 import { SEPARATE_LOOKS as SEPARATE } from './example-list.ts';
 import { cloudToSvg } from '../render/svg.ts';
 import { computeStorm } from './compute.ts';
-import { exampleById, loadExampleDocs } from './examples.ts';
+import { exampleById, loadExample } from './examples.ts';
 import { fontById, type CloudFont } from './fonts.ts';
 
 
@@ -52,7 +52,7 @@ function linkHover(grids: HTMLElement[], status: HTMLElement) {
 async function build(stormGrid: HTMLElement, separateGrid: HTMLElement, status: HTMLElement) {
   const ex = exampleById('fairytales');
   if (!ex) return;
-  const docs = await loadExampleDocs(ex);
+  const { docs } = await loadExample(ex);
   const base: Partial<StormOptions> = { ...ex.look.options, extraStopwords: ex.look.ignore };
   const stormFont = fontById(ex.look.font);
   const storm = await computeStorm(docs, { ...base, mode: 'coordinated' }, stormFont).promise;

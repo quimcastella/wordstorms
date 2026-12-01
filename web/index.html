@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-page="home">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -74,10 +74,9 @@
         <span>Word Storms</span>
       </a>
       <nav>
-        <a href="#examples" class="navlink">Examples</a>
-        <a href="#create" class="navlink">Make your own</a>
-        <a href="#how" class="navlink">How it works</a>
-        <a href="https://arxiv.org/abs/1301.0503" rel="noopener" class="navlink">Paper</a>
+        <a href="./#gallery" class="navlink" data-nav="examples">Examples</a>
+        <a href="./create/" class="navlink" data-nav="create">Make your own</a>
+        <a href="./#how" class="navlink" data-nav="how">How it works</a>
         <a href="https://github.com/quimcastella/wordstorms" rel="noopener" class="gh">
           <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
           <span>GitHub</span>
@@ -88,38 +87,30 @@
     <section class="intro">
       <h1>Word Storms</h1>
       <p class="lede">
-        Word clouds that line up, so you can compare documents. Make one cloud per document: words they share keep the
-        same place, color and angle in every cloud, so similar documents look similar and what's distinctive stands out.
+        Word clouds that line up, so you can compare documents. Words the documents share keep the same place, color and
+        angle in every cloud, so what they have in common and what sets each apart stand out.
       </p>
-      <div class="viewtabs" role="tablist" aria-label="What to do">
-        <button type="button" role="tab" id="tabExamples" aria-controls="examplesPane" aria-selected="true">Explore examples</button>
-        <button type="button" role="tab" id="tabCreate" aria-controls="createPane" aria-selected="false">Make your own</button>
+      <div class="cta">
+        <a href="./create/" class="button primary big">Make your own</a>
+        <span class="cta-note">From text files or a .csv of results. It runs in your browser; nothing is uploaded.</span>
       </div>
     </section>
 
-    <main class="layout">
-      <aside class="panel" aria-label="Settings">
-        <div id="examplesPane" class="pane" role="tabpanel" aria-labelledby="tabExamples">
-          <section>
-            <h2>Examples</h2>
-            <div class="example-list" id="examples"></div>
-          </section>
-          <section>
-            <h2>How this one is set up</h2>
-            <dl class="explain" id="explain"></dl>
-            <button type="button" id="tweak" class="primary">Tweak these settings</button>
-            <p class="hint">Opens the example in Make your own, where you can change the settings, download the clouds or use your own files instead.</p>
-          </section>
-        </div>
+    <section id="gallery" class="gallery" aria-labelledby="galleryTitle">
+      <h2 id="galleryTitle">Examples</h2>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </section>
 
-        <div id="createPane" class="pane" role="tabpanel" aria-labelledby="tabCreate" hidden>
+    <main class="layout" id="workspace">
+      <aside class="panel" aria-label="Settings">
+        <div id="createPane" class="pane">
           <section>
             <h2><span class="step">1</span>Documents</h2>
             <label class="drop" id="drop">
               <input type="file" id="files" multiple accept=".txt,.md,.csv,.tsv,.json,text/plain,text/csv,application/json" />
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4.5 4.5M12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <strong>Drop text files</strong>
-              <span>or click to browse · one cloud per file, or one .csv with a row per word</span>
+              <span>or click to browse · one cloud per file, or one .csv of results with a row per word</span>
             </label>
             <details class="more paste" id="paste">
               <summary>Or paste text</summary>
@@ -146,7 +137,7 @@
             <h2><span class="step">2</span>Words</h2>
             <label class="field">
               <span>Words per cloud <output id="wordsOut">35</output></span>
-              <input type="range" id="words" min="10" max="80" step="5" value="35" />
+              <input type="range" id="words" min="10" max="80" step="1" value="35" />
             </label>
             <label class="field">
               <span>Favor distinctive words <output id="distinctOut"></output></span>
@@ -171,6 +162,16 @@
 
           <section>
             <h2><span class="step">3</span>Look</h2>
+            <div class="field">
+              <span>Layout</span>
+              <div class="segmented" role="radiogroup" aria-label="Layout">
+                <input type="radio" name="mode" id="mode-c" value="coordinated" checked />
+                <label for="mode-c">Word storm</label>
+                <input type="radio" name="mode" id="mode-i" value="independent" />
+                <label for="mode-i">Separate clouds</label>
+              </div>
+              <p class="hint" id="modehint"></p>
+            </div>
             <fieldset class="palettes" id="palettes">
               <legend>Colors</legend>
             </fieldset>
@@ -244,6 +245,7 @@
       <section class="results" aria-label="Clouds">
         <div class="results-head">
           <div>
+            <a href="./#gallery" id="backExamples" class="back">← All examples</a>
             <h2 id="title" class="results-title"></h2>
             <p id="blurb" class="blurb"></p>
             <p id="findings" class="findings"></p>
@@ -251,35 +253,46 @@
           </div>
         </div>
         <div class="toolbar" id="toolbar" hidden>
-          <div class="segmented" role="radiogroup" aria-label="Layout">
-            <input type="radio" name="mode" id="mode-c" value="coordinated" checked />
-            <label for="mode-c" title="Shared words have the same place, color and angle in every cloud">Word storm</label>
-            <input type="radio" name="mode" id="mode-i" value="independent" />
-            <label for="mode-i" title="Each cloud is made on its own, like a regular word cloud">Separate clouds</label>
+          <div class="segmented show-switch" id="showSwitch" role="radiogroup" aria-label="Show" hidden>
+            <input type="radio" name="show" id="show-p" value="poster" checked />
+            <label for="show-p" title="The finished picture: title, clouds, legend and source">Poster</label>
+            <input type="radio" name="show" id="show-c" value="clouds" />
+            <label for="show-c" title="Just the clouds, bigger">Clouds</label>
           </div>
           <button type="button" id="regen" class="regen" title="Try another arrangement (R)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
             New layout
           </button>
-          <div class="downloads" id="actions" hidden>
-            <span class="dl-label">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m0 0 4.5-4.5M12 16l-4.5-4.5M4 19h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              Download
-            </span>
-            <div class="btn-group">
-              <button type="button" id="dlSvg" title="One SVG per cloud, in a .zip">SVG</button>
-              <button type="button" id="dlPng" title="One PNG per cloud, in a .zip">PNG</button>
-              <button type="button" id="dlPoster" title="Every cloud on one picture, with names and the legend">Poster</button>
-              <button type="button" id="dlJson" title="The position, size, color and angle of every word">JSON</button>
-            </div>
+          <div class="toolbar-end">
+            <details class="menu" id="dlMenu" hidden>
+              <summary>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m0 0 4.5-4.5M12 16l-4.5-4.5M4 19h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Download
+              </summary>
+              <div class="menu-list">
+                <button type="button" id="dlPoster"><strong>Poster</strong><span>Every cloud on one picture, for phones or screens</span></button>
+                <button type="button" id="dlPng"><strong>PNG images</strong><span>One per cloud, in a .zip</span></button>
+                <button type="button" id="dlSvg"><strong>SVG images</strong><span>One per cloud, in a .zip</span></button>
+                <button type="button" id="dlJson"><strong>Layout (JSON)</strong><span>Every word’s position, size and color</span></button>
+                <button type="button" id="dlCsv" hidden><strong>The data (.csv)</strong><span>This example’s table, to try the format</span></button>
+              </div>
+            </details>
+            <a href="./create/" id="tweak" class="button primary">Customize</a>
           </div>
         </div>
         <div class="focusbar" id="focusbar">
-          <p id="focus" aria-live="polite">Hover a word to find it in every cloud. Click to pin it.</p>
+          <p id="focus" aria-live="polite">Hover over a word to find it in every cloud, or click to pin it.</p>
           <button type="button" id="unpin" class="linkish" hidden>Unpin</button>
         </div>
         <div id="grid" class="grid"></div>
+        <div id="posterView" class="poster-view" hidden></div>
         <div id="legend" class="legend" hidden></div>
+        <details class="about-example" id="aboutExample">
+          <summary>How this one is made</summary>
+          <p class="source" id="source"></p>
+          <dl class="explain" id="explain"></dl>
+          <p class="hint">Customize opens it in Make your own, with these settings, to change them or swap in your own files.</p>
+        </details>
         <div id="empty" class="empty" hidden>
           <div class="bigdrop" id="bigdrop">
             <div class="ghosts" aria-hidden="true">
@@ -332,10 +345,15 @@
                 <li>Each file name becomes its cloud’s title</li>
               </ul>
             </div>
-          </div>
-          <div class="empty-start">
-            <h3>Or start from one of the examples</h3>
-            <div class="example-list row" id="startFrom"></div>
+            <div>
+              <h3>Tables of results</h3>
+              <ul>
+                <li>One .csv with a row per word: <code>cloud,word,weight</code></li>
+                <li>Add <code>category</code> and <code>color</code> columns to color words by meaning</li>
+                <li>Weights can be counts, shares or scores; without them each row counts once</li>
+              </ul>
+              <button type="button" id="sampleCsv" class="linkish">Download a sample .csv</button>
+            </div>
           </div>
         </div>
       </section>
@@ -343,36 +361,27 @@
 
     <section id="how" class="about">
       <h2>How it works</h2>
-      <ol class="steps">
-        <li><strong>Pick the words.</strong> We take each document's most frequent words and skip common ones like "the" and "and". If you ask for it, words a document uses more than the others get a boost.</li>
-        <li><strong>Line up shared words.</strong> A word that appears in several documents moves toward the average of its positions, one cloud at a time, until it stops moving.</li>
-        <li><strong>Tidy up.</strong> A force layout pulls each word toward where it sits in similar documents and keeps shared words in the same order in every cloud. It pushes overlapping words apart, small ones giving way to big ones, and pulls big words to the middle so the clouds stay compact.</li>
-        <li><strong>Fill in.</strong> Words in only one cloud go in last, around the shared ones.</li>
-      </ol>
-      <p class="fineprint">
-        The <a href="https://github.com/quimcastella/wordstorms/blob/master/ALGORITHM.md" rel="noopener">full algorithm</a> is on GitHub,
-        and the <a href="https://arxiv.org/abs/1301.0503" rel="noopener">paper</a> explains the method and how we tested it.
-      </p>
-    </section>
-
-    <section id="compare" class="about compare">
-      <h2>Why not just make separate clouds?</h2>
-      <p class="compare-lede">
-        These are the same six collections, drawn twice with the same font and colors. In the word storm, a word keeps its
-        place and color in every cloud it appears in. Follow “king”: it sits in the same spot in Grimm, Perrault, the Arabian
-        Nights and the Japanese tales.
-      </p>
-      <p class="compare-lede">
-        Because shared words line up, collections about similar things get clouds that look alike, and a collection about
-        something else gets a cloud that stands out. Here that’s Aesop. His fables are about foxes, lions and wolves, so most
-        of his cloud is thin, which is how the storm marks words no other collection uses.
-      </p>
-      <p class="compare-lede">
-        The separate clouds were each made on their own, the way most word cloud tools make them. They’re harder to compare:
-        the same word lands in a new place and color in every cloud, so you have to search each cloud for it, and similar
-        collections don’t get similar-looking clouds. Aesop looks like just one more cloud.
-      </p>
-      <div class="compare-grid">
+      <div class="how-grid">
+        <div>
+          <p class="compare-lede">
+            Ordinary word clouds are made one at a time, so the same word lands in a new place and color in every cloud and
+            you have to hunt for it. A word storm lays the clouds out together: a word keeps its place and color in every
+            cloud it’s in, so similar documents get similar-looking clouds and an odd one out stands out. Below, follow
+            “king” through the fairy tales, and see how Aesop’s fables, about foxes and lions, look nothing like the rest.
+          </p>
+          <ol class="steps">
+            <li><strong>Pick the words.</strong> Each document’s most frequent words, without common ones like “the”, and a boost for words it uses more than the others if you ask for one.</li>
+            <li><strong>Line up shared words.</strong> A word in several documents moves toward the average of its positions until it settles.</li>
+            <li><strong>Tidy up.</strong> A force layout pushes overlapping words apart, small ones giving way to big ones. It keeps shared words in the same order in every cloud and pulls big words to the middle, so clouds stay compact.</li>
+            <li><strong>Fill in.</strong> Words only one document uses go in last, around the shared ones.</li>
+          </ol>
+          <p class="fineprint">
+            The <a href="https://github.com/quimcastella/wordstorms/blob/master/ALGORITHM.md" rel="noopener">full algorithm</a> is on GitHub,
+            and the <a href="https://arxiv.org/abs/1301.0503" rel="noopener">paper</a> explains the method and how we tested it.
+          </p>
+        </div>
+      </div>
+      <div class="compare-grid" id="compare">
         <figure class="compare-col">
           <figcaption><strong>Word storm</strong><span>Shared words line up</span></figcaption>
           <div class="grid mini" id="cmpStorm"></div>
@@ -385,19 +394,81 @@
       <p class="fineprint" id="cmpStatus">Hover a word to find it in the other clouds.</p>
     </section>
 
+    <dialog id="posterDialog" class="dialog" aria-labelledby="posterHeading">
+      <form method="dialog" id="posterForm">
+        <h2 id="posterHeading">Download a poster</h2>
+        <p class="hint">Every cloud on one picture, with a title, the legend and a credit line.</p>
+        <div class="field">
+          <span>Shape</span>
+          <div class="segmented" role="radiogroup" aria-label="Poster shape">
+            <input type="radio" name="posterShape" id="shape-t" value="tall" />
+            <label for="shape-t">Tall, for phones</label>
+            <input type="radio" name="posterShape" id="shape-w" value="wide" />
+            <label for="shape-w">Wide, for screens</label>
+          </div>
+        </div>
+        <label class="field">
+          <span>Title</span>
+          <input type="text" id="posterTitle" autocomplete="off" />
+        </label>
+        <label class="field">
+          <span>Subtitle</span>
+          <textarea id="posterSubtitle" rows="2"></textarea>
+        </label>
+        <label class="field">
+          <span>Small print</span>
+          <textarea id="posterFootnote" rows="2" placeholder="e.g. where the data comes from"></textarea>
+        </label>
+        <div class="dialog-actions">
+          <button type="submit" value="cancel" formnovalidate>Cancel</button>
+          <button type="submit" value="download" class="primary">Download PNG</button>
+        </div>
+      </form>
+    </dialog>
+
     <footer class="site-foot">
-      <p>
-        Word Storms comes from the paper <a href="https://arxiv.org/abs/1301.0503" rel="noopener"><em>Word Storms: Multiples of Word
-        Clouds for Visual Comparison of Documents</em></a> by Quim Castella and Charles Sutton (WWW 2014). The code is open source
-        (Apache 2.0) and on <a href="https://github.com/quimcastella/wordstorms" rel="noopener">GitHub</a>.
-        <button type="button" id="copyCite" class="linkish">Copy BibTeX</button>
-      </p>
-      <p class="credits">
-        The fonts are open-source <a href="https://fonts.google.com" rel="noopener">Google Fonts</a>, served with
-        <a href="https://fontsource.org" rel="noopener">Fontsource</a>. The example texts are in the public domain and come from
-        <a href="https://www.gutenberg.org" rel="noopener">Project Gutenberg</a>. The English stop words come from Jonathan Feinberg’s cue.language.
-        The site counts visits with <a href="https://plausible.io" rel="noopener">Plausible</a>, without cookies; it never sees your documents.
-      </p>
+      <div class="foot-main">
+        <div class="foot-brand">
+          <a class="brand" href="./">
+            <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+              <rect x="2" y="2" width="17" height="17" rx="5" fill="#2a6f97" />
+              <rect x="13" y="9" width="17" height="17" rx="5" fill="#d62839" fill-opacity=".85" />
+              <rect x="6" y="16" width="13" height="13" rx="4" fill="#e07a1f" fill-opacity=".9" />
+            </svg>
+            <span>Word Storms</span>
+          </a>
+          <p>Word clouds that line up, so you can compare documents. Free and open source, on the web, the command line and as a library.</p>
+          <a class="button gh-button" href="https://github.com/quimcastella/wordstorms" rel="noopener">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+            Star it on GitHub
+          </a>
+        </div>
+        <nav class="foot-nav" aria-label="More">
+          <ul>
+            <li><a href="./#gallery">Examples</a></li>
+            <li><a href="./create/">Make your own</a></li>
+            <li><a href="./#how">How it works</a></li>
+          </ul>
+          <ul>
+            <li><a href="https://github.com/quimcastella/wordstorms#command-line" rel="noopener">Command line</a></li>
+            <li><a href="https://github.com/quimcastella/wordstorms#use-it-as-a-library" rel="noopener">Library</a></li>
+            <li><a href="https://www.npmjs.com/package/wordstorms" rel="noopener">npm</a></li>
+            <li><a href="https://arxiv.org/abs/1301.0503" rel="noopener">The paper</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="foot-bottom">
+        <p>
+          From <a href="https://arxiv.org/abs/1301.0503" rel="noopener"><em>Word Storms: Multiples of Word Clouds for Visual Comparison of Documents</em></a>,
+          Quim Castella and Charles Sutton, WWW 2014. <button type="button" id="copyCite" class="linkish">Copy BibTeX</button>
+        </p>
+        <p>
+          Apache 2.0. Your files never leave your browser; visits are counted with <a href="https://plausible.io" rel="noopener">Plausible</a>,
+          without cookies. Fonts: <a href="https://fonts.google.com" rel="noopener">Google Fonts</a> via
+          <a href="https://fontsource.org" rel="noopener">Fontsource</a>. English stop words: Jonathan Feinberg’s cue.language. Each example
+          credits its data on its poster.
+        </p>
+      </div>
     </footer>
 
     <script type="module" src="/src/app/main.ts"></script>

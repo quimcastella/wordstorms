@@ -58,6 +58,11 @@
   box-sizing: border-box;
 }
 
+/* Hidden means hidden, whatever display a class gives it. */
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   background: var(--bg);
@@ -99,7 +104,8 @@ button:hover {
   border-color: var(--accent);
 }
 
-button.primary {
+button.primary,
+a.button.primary {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-ink);
@@ -199,41 +205,163 @@ svg {
   font-size: 1.05rem;
 }
 
-.viewtabs {
+/* ---------- Landing: calls to action and the gallery ---------- */
+
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.8rem;
+  margin-top: 1.3rem;
+}
+
+a.button {
   display: inline-flex;
-  gap: 4px;
-  margin-top: 1.4rem;
-  padding: 4px;
-  background: var(--surface);
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem 0.8rem;
   border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: var(--shadow);
-}
-
-.viewtabs button {
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  padding: 0.6rem 1.25rem;
+  background: var(--surface);
   border-radius: 9px;
-  color: var(--muted);
-  font-weight: 600;
-  font-size: 0.98rem;
-}
-
-.viewtabs button:hover {
   color: var(--text);
-  background: var(--surface-2);
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.15s;
 }
 
-.viewtabs button[aria-selected='true'] {
-  background: var(--accent);
-  color: var(--accent-ink);
+a.button:hover {
+  border-color: var(--accent);
+}
+
+.cta .primary.big {
+  padding: 0.7rem 1.5rem;
+}
+
+.cta-note {
+  color: var(--faint);
+  font-size: 0.86rem;
+}
+
+.gallery {
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 2rem 1.75rem 0.5rem;
+}
+
+.gallery > h2 {
+  margin: 0 0 1rem;
+  font-size: 1.45rem;
+}
+
+.gallery-grid {
+  display: grid;
+  gap: 1.4rem;
+}
+
+/* A row per group, four cards wide: three texts, four tables. */
+.gallery-group {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.gallery-group h3 {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Wide screens: both groups in one row, so the clouds below start higher. */
+@media (min-width: 1280px) {
+  .gallery-grid {
+    grid-template-columns: 3fr 4fr;
+    gap: 1rem 1.6rem;
+  }
+
+  .gallery-group:first-child {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1100px) and (min-width: 861px) {
+  .gallery-group {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.gcard {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+
+.gcard:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+}
+
+.gcard[aria-current='page'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent), var(--shadow);
+}
+
+.gcard .thumb {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+}
+
+.gcard img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gcard-body {
+  display: grid;
+  align-content: start;
+  gap: 0.2rem;
+  padding: 0.75rem 0.9rem 0.95rem;
+}
+
+.gcard .tag {
+  color: var(--faint);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.gcard strong {
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.gcard .tagline {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.gcard[aria-current='page'] strong {
+  color: var(--accent);
 }
 
 /* ---------- Layout ---------- */
 
 .layout {
+  scroll-margin-top: 4rem;
   display: grid;
   grid-template-columns: 320px minmax(0, 1fr);
   gap: 2rem;
@@ -692,6 +820,18 @@ legend {
   padding-left: 0.15rem;
 }
 
+/* Pickers show two rows (and the choice made) until expanded. */
+.fonts:not(.open) .extra:not(:has(input:checked)),
+.palettes:not(.open) .extra:not(:has(input:checked)) {
+  display: none;
+}
+
+.show-more {
+  grid-column: 1 / -1;
+  justify-self: start;
+  font-size: 0.84rem;
+}
+
 .more summary {
   cursor: pointer;
   color: var(--muted);
@@ -754,6 +894,147 @@ legend {
   display: none;
 }
 
+.back {
+  margin: 0 0 0.4rem;
+  font-size: 0.9rem;
+}
+
+.back[hidden] {
+  display: none;
+}
+
+/* ---------- Pages: the front page, an example's page, Make your own ---------- */
+
+/* The front page introduces and lists the examples; the clouds have their own pages. */
+html[data-page='home'] .layout {
+  display: none;
+}
+
+html[data-page='example'] .intro,
+html[data-page='example'] .about,
+html[data-page='create'] .intro,
+html[data-page='create'] .gallery,
+html[data-page='create'] .about,
+html[data-page='create'] .site-foot {
+  display: none;
+}
+
+/* Make your own is an editor: on wide screens it fills the window, settings on the left and
+   clouds on the right, each scrolling on its own, and the page itself doesn't scroll. */
+@media (min-width: 861px) {
+  html[data-page='create'] body {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  html[data-page='create'] .layout {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    padding-bottom: 0;
+  }
+
+  /* Positioned, so the file input inside (absolutely placed) scrolls with it rather than stretching the page. */
+  html[data-page='create'] .panel {
+    position: relative;
+    top: auto;
+    max-height: none;
+    margin-bottom: 1.75rem;
+  }
+
+  html[data-page='create'] .results {
+    position: relative;
+    overflow: auto;
+    padding: 0 0.5rem 1.75rem 0;
+    scrollbar-width: thin;
+  }
+}
+
+/* Looking at an example: the clouds take the whole width; settings are under Make your own. */
+body[data-view='examples'] .layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+body[data-view='examples'] .panel {
+  display: none;
+}
+
+/* How long a build took matters while you change settings, not when looking at an example. */
+body[data-view='examples'] .status[data-kind='info'] {
+  display: none;
+}
+
+/* The example's poster, drawn from the storm: a finished picture the width of the column. */
+.poster-view {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.poster-view svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The poster's words and legend highlight like the clouds' (see Highlighting in main.ts). */
+.poster-view text[data-word],
+.poster-view [data-legend] {
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.poster-view.focusing text[data-word] {
+  opacity: 0.1;
+}
+
+.about-example {
+  margin-top: 1.4rem;
+  padding: 0.2rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.about-example[hidden] {
+  display: none;
+}
+
+.about-example summary {
+  cursor: pointer;
+  padding: 0.75rem 0;
+  font-weight: 600;
+}
+
+.about-example[open] summary {
+  margin-bottom: 0.3rem;
+}
+
+.about-example .explain {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 0.9rem 1.5rem;
+  margin: 0.8rem 0;
+}
+
+.about-example .explain > div {
+  display: grid;
+  gap: 0.1rem;
+  align-content: start;
+}
+
+.about-example .explain dt {
+  margin-top: 0;
+}
+
+.about-example .hint {
+  margin: 0 0 1rem;
+}
+
 .status {
   margin: 0.35rem 0 0;
   color: var(--muted);
@@ -797,7 +1078,96 @@ legend {
 }
 
 .toolbar .segmented {
-  min-width: 17rem;
+  min-width: 12rem;
+}
+
+.toolbar-end {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-left: auto;
+}
+
+/* ---------- Download menu ---------- */
+
+/* The list hangs from the toolbar's right end, so it stays on screen on phones. */
+.menu {
+  position: static;
+}
+
+.menu[hidden] {
+  display: none;
+}
+
+.menu summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.menu summary:hover,
+.menu[open] summary {
+  border-color: var(--accent);
+}
+
+.menu summary svg {
+  width: 16px;
+  height: 16px;
+}
+
+.menu-list {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 20;
+  display: grid;
+  width: min(19rem, 86vw);
+  padding: 0.35rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-lift);
+}
+
+.menu-list button {
+  display: grid;
+  gap: 0.05rem;
+  text-align: left;
+  border: 0;
+  background: none;
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+}
+
+.menu-list button:hover {
+  background: var(--surface-2);
+}
+
+.menu-list button[hidden] {
+  display: none;
+}
+
+.menu-list strong {
+  font-size: 0.92rem;
+}
+
+.menu-list span {
+  color: var(--muted);
+  font-size: 0.8rem;
 }
 
 .regen {
@@ -819,60 +1189,6 @@ legend {
 
 .regen:hover svg {
   transform: rotate(-120deg);
-}
-
-.toolbar .downloads {
-  margin-left: auto;
-}
-
-.downloads {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.downloads[hidden] {
-  display: none;
-}
-
-.dl-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  color: var(--muted);
-  font-size: 0.88rem;
-  font-weight: 500;
-}
-
-.dl-label svg {
-  width: 16px;
-  height: 16px;
-}
-
-.btn-group {
-  display: flex;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  overflow: hidden;
-  background: var(--surface);
-  box-shadow: var(--shadow);
-}
-
-.btn-group button {
-  border: 0;
-  border-radius: 0;
-  font-size: 0.86rem;
-  font-weight: 600;
-  padding: 0.4rem 0.8rem;
-}
-
-.btn-group button + button {
-  border-left: 1px solid var(--border);
-}
-
-.btn-group button:hover {
-  background: var(--accent-soft);
-  color: var(--accent);
 }
 
 .focusbar[hidden] {
@@ -934,10 +1250,24 @@ legend {
   display: none;
 }
 
-.legend span {
+.legend button {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
+  padding: 0.15rem 0.4rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: opacity 0.15s, background 0.15s;
+}
+
+.legend button:hover,
+.legend button[aria-pressed='true'] {
+  color: var(--text);
+  background: var(--accent-soft);
 }
 
 .legend i {
@@ -1041,40 +1371,6 @@ legend {
 
 /* ---------- Examples pane ---------- */
 
-.example-list {
-  display: grid;
-  gap: 0.5rem;
-}
-
-.example-card {
-  display: grid;
-  gap: 0.15rem;
-  text-align: left;
-  padding: 0.7rem 0.85rem;
-  border-radius: 10px;
-  background: var(--surface-2);
-  box-shadow: none;
-}
-
-.example-card strong {
-  font-size: 0.93rem;
-}
-
-.example-card span {
-  font-size: 0.8rem;
-  font-weight: 400;
-  color: var(--muted);
-}
-
-.example-card[aria-pressed='true'] {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.example-card[aria-pressed='true'] strong {
-  color: var(--accent);
-}
-
 .explain {
   display: grid;
   gap: 0.15rem 0;
@@ -1116,6 +1412,71 @@ legend {
   width: 15px;
   height: 15px;
   margin-top: 0.1rem;
+}
+
+.source {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.source:empty {
+  display: none;
+}
+
+code {
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 0.88em;
+  padding: 0.05rem 0.3rem;
+  border-radius: 5px;
+  background: var(--surface-2);
+}
+
+/* ---------- Poster dialog ---------- */
+
+.dialog {
+  width: min(92vw, 460px);
+  padding: 1.4rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-lift);
+}
+
+.dialog::backdrop {
+  background: rgb(10 12 18 / 0.45);
+}
+
+.dialog form {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.dialog h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.dialog .hint {
+  margin: -0.4rem 0 0;
+}
+
+.dialog textarea {
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-2);
+  font: inherit;
+  color: inherit;
+  resize: vertical;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
 }
 
 /* ---------- Empty state (Make your own, no documents yet) ---------- */
@@ -1184,7 +1545,8 @@ legend {
   justify-self: start;
 }
 
-button.big {
+button.big,
+a.button.big {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -1258,10 +1620,6 @@ button.big svg {
   font-size: 0.9rem;
   display: grid;
   gap: 0.2rem;
-}
-
-.example-list.row {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
 }
 
 /* ---------- About ---------- */
@@ -1368,24 +1726,97 @@ button.big svg {
 /* ---------- Footer ---------- */
 
 .site-foot {
-  max-width: 1680px;
-  margin: 0 auto;
-  padding: 2.5rem 1.75rem 3rem;
+  margin-top: 2rem;
   border-top: 1px solid var(--border);
+  background: var(--surface);
   font-size: 0.9rem;
   color: var(--muted);
 }
 
-.site-foot p {
-  margin: 0 0 0.6rem;
-  max-width: 80ch;
+.foot-main,
+.foot-bottom {
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 2.5rem 1.75rem;
 }
 
-.site-foot .credits {
-  margin: 1.2rem 0 0;
-  max-width: 90ch;
+.foot-main {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2rem 4rem;
+}
+
+.foot-brand {
+  display: grid;
+  justify-items: start;
+  gap: 0.8rem;
+  max-width: 34rem;
+}
+
+.foot-brand p {
+  margin: 0;
+}
+
+a.gh-button {
+  gap: 0.55rem;
+  padding: 0.6rem 1.1rem;
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+
+a.gh-button:hover {
+  background: color-mix(in srgb, var(--text) 85%, var(--accent));
+  border-color: color-mix(in srgb, var(--text) 85%, var(--accent));
+}
+
+.gh-button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.foot-nav {
+  display: flex;
+  gap: 1rem 4rem;
+}
+
+.foot-nav ul {
+  display: grid;
+  align-content: start;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.foot-nav a {
+  color: var(--text);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.foot-nav a:hover {
+  color: var(--accent);
+}
+
+.foot-bottom {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 1.25rem;
+  padding-bottom: 2rem;
+  border-top: 1px solid var(--border);
   color: var(--faint);
   font-size: 0.82rem;
+}
+
+.foot-bottom p {
+  margin: 0;
+  max-width: 110ch;
+}
+
+.foot-bottom a {
+  color: inherit;
 }
 
 /* ---------- Narrow screens ---------- */
@@ -1395,7 +1826,7 @@ button.big svg {
     display: none;
   }
 
-  .top nav a.navlink[href^='#how'] {
+  .top nav a[data-nav='how'] {
     display: none;
   }
 }
@@ -1409,8 +1840,8 @@ button.big svg {
     display: none;
   }
 
-  .top nav a.navlink[href^='#examples'],
-  .top nav a.navlink[href^='#create'] {
+  .top nav a[data-nav='examples'],
+  .top nav a[data-nav='create'] {
     display: none;
   }
 
@@ -1422,17 +1853,53 @@ button.big svg {
     padding: 1.4rem 16px 0;
   }
 
-  .viewtabs {
-    display: flex;
+  .gallery {
+    padding: 1.5rem 0 0.25rem;
   }
 
-  .viewtabs button {
-    flex: 1;
-    padding: 0.55rem 0.6rem;
+  .cta .big {
+    padding: 0.6rem 1rem;
+    font-size: 0.95rem;
   }
 
-  .site-foot {
-    padding: 2rem 16px 2.5rem;
+  .gallery > h2 {
+    padding: 0 16px;
+  }
+
+  /* One row to swipe through, so the clouds aren't pushed far down. */
+  .gallery-group {
+    display: contents;
+  }
+
+  .gallery-group h3 {
+    display: none;
+  }
+
+  .gallery-grid {
+    gap: 1rem;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(72vw, 280px);
+    overflow-x: auto;
+    padding: 0.2rem 16px 0.9rem;
+    scroll-padding: 0 16px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .gcard {
+    scroll-snap-align: start;
+  }
+
+  .gcard:hover {
+    transform: none;
+  }
+
+
+  .foot-main,
+  .foot-bottom {
+    padding-left: 16px;
+    padding-right: 16px;
   }
 
   .grid.mini {
@@ -1458,38 +1925,12 @@ button.big svg {
     flex: 1 1 100%;
   }
 
-  .toolbar .dl-label {
-    display: none;
-  }
-
   .about {
     padding: 2rem 16px 3rem;
   }
 }
 
 /* ---------- Examples ---------- */
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-}
-
-.chip {
-  padding: 0.28rem 0.7rem;
-  border-radius: 999px;
-  font-size: 0.82rem;
-  font-weight: 500;
-  background: var(--surface-2);
-  color: var(--text);
-  text-align: left;
-}
-
-.chip[aria-pressed='true'] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
-}
 
 .blurb {
   margin: 0.3rem 0 0;

@@ -1,0 +1,220 @@
+cloud,word,weight,category,color
+Analysts,Excel,0.7412,spreadsheets & BI,#1f77b4
+Analysts,Tableau,0.5606,spreadsheets & BI,#1f77b4
+Analysts,R,0.3531,R & Python,#2ca02c
+Analysts,Power BI,0.3477,spreadsheets & BI,#1f77b4
+Analysts,ggplot2,0.2857,R & Python,#2ca02c
+Analysts,Python,0.2426,R & Python,#2ca02c
+Analysts,pen & paper,0.2075,design & by hand,#d62728
+Analysts,Plotly,0.1509,R & Python,#2ca02c
+Analysts,D3.js,0.1159,web & JavaScript,#e06f0a
+Analysts,Matplotlib,0.1105,R & Python,#2ca02c
+Analysts,Illustrator,0.1051,design & by hand,#d62728
+Analysts,ArcGIS,0.0943,maps,#8c564b
+Analysts,QGIS,0.0782,maps,#8c564b
+Analysts,Mapbox,0.0701,maps,#8c564b
+Analysts,Leaflet,0.0512,maps,#8c564b
+Analysts,Qlik,0.0458,spreadsheets & BI,#1f77b4
+Analysts,Web Components,0.0377,web & JavaScript,#e06f0a
+Analysts,Canvas,0.0323,web & JavaScript,#e06f0a
+Analysts,Gephi,0.027,networks,#ce6bb0
+Analysts,Vega,0.0243,web & JavaScript,#e06f0a
+Analysts,physical materials,0.0216,design & by hand,#d62728
+Analysts,PowerPoint,0.0189,spreadsheets & BI,#1f77b4
+Analysts,React,0.0162,web & JavaScript,#e06f0a
+Analysts,Google Data Studio,0.0162,spreadsheets & BI,#1f77b4
+Analysts,Highcharts,0.0135,web & JavaScript,#e06f0a
+Analysts,Vue,0.0135,web & JavaScript,#e06f0a
+Analysts,kepler.gl,0.0108,maps,#8c564b
+Analysts,Google Sheets,0.0081,spreadsheets & BI,#1f77b4
+Analysts,Microstrategy,0.0081,spreadsheets & BI,#1f77b4
+Analysts,Java,0.0081,R & Python,#2ca02c
+Analysts,Flourish,0.0081,online chart makers,#9467bd
+Analysts,Figma,0.0081,design & by hand,#d62728
+Analysts,WebGL,0.0054,web & JavaScript,#e06f0a
+Analysts,P5/Processing,0.0054,web & JavaScript,#e06f0a
+Analysts,Angular,0.0054,web & JavaScript,#e06f0a
+Analysts,Cytoscape,0.0054,networks,#ce6bb0
+Analysts,Greensock,0.0027,web & JavaScript,#e06f0a
+Analysts,Sketch,0.0027,design & by hand,#d62728
+Analysts,Datawrapper,0.0027,online chart makers,#9467bd
+Designers,Illustrator,0.6983,design & by hand,#d62728
+Designers,Excel,0.5603,spreadsheets & BI,#1f77b4
+Designers,Tableau,0.5,spreadsheets & BI,#1f77b4
+Designers,pen & paper,0.4397,design & by hand,#d62728
+Designers,D3.js,0.3621,web & JavaScript,#e06f0a
+Designers,Power BI,0.2155,spreadsheets & BI,#1f77b4
+Designers,R,0.2069,R & Python,#2ca02c
+Designers,ggplot2,0.1638,R & Python,#2ca02c
+Designers,Python,0.1552,R & Python,#2ca02c
+Designers,QGIS,0.1466,maps,#8c564b
+Designers,ArcGIS,0.1293,maps,#8c564b
+Designers,Mapbox,0.1207,maps,#8c564b
+Designers,physical materials,0.1121,design & by hand,#d62728
+Designers,React,0.1034,web & JavaScript,#e06f0a
+Designers,P5/Processing,0.0862,web & JavaScript,#e06f0a
+Designers,Web Components,0.069,web & JavaScript,#e06f0a
+Designers,Leaflet,0.069,maps,#8c564b
+Designers,Highcharts,0.069,web & JavaScript,#e06f0a
+Designers,Gephi,0.0603,networks,#ce6bb0
+Designers,Plotly,0.0603,R & Python,#2ca02c
+Designers,Flourish,0.0517,online chart makers,#9467bd
+Designers,Canvas,0.0517,web & JavaScript,#e06f0a
+Designers,Matplotlib,0.0517,R & Python,#2ca02c
+Designers,WebGL,0.0517,web & JavaScript,#e06f0a
+Designers,Qlik,0.0431,spreadsheets & BI,#1f77b4
+Designers,Vue,0.0345,web & JavaScript,#e06f0a
+Designers,Vega,0.0259,web & JavaScript,#e06f0a
+Designers,Google Sheets,0.0259,spreadsheets & BI,#1f77b4
+Designers,Sketch,0.0259,design & by hand,#d62728
+Designers,Angular,0.0259,web & JavaScript,#e06f0a
+Designers,Cytoscape,0.0172,networks,#ce6bb0
+Designers,Figma,0.0172,design & by hand,#d62728
+Designers,Greensock,0.0172,web & JavaScript,#e06f0a
+Designers,Google Data Studio,0.0086,spreadsheets & BI,#1f77b4
+Designers,PowerPoint,0.0086,spreadsheets & BI,#1f77b4
+Designers,Datawrapper,0.0086,online chart makers,#9467bd
+Designers,Microstrategy,0.0086,spreadsheets & BI,#1f77b4
+Developers,D3.js,0.5976,web & JavaScript,#e06f0a
+Developers,Tableau,0.4024,spreadsheets & BI,#1f77b4
+Developers,Excel,0.3902,spreadsheets & BI,#1f77b4
+Developers,Python,0.3537,R & Python,#2ca02c
+Developers,pen & paper,0.3171,design & by hand,#d62728
+Developers,React,0.3049,web & JavaScript,#e06f0a
+Developers,Mapbox,0.2195,maps,#8c564b
+Developers,Illustrator,0.2195,design & by hand,#d62728
+Developers,Leaflet,0.2073,maps,#8c564b
+Developers,Canvas,0.1585,web & JavaScript,#e06f0a
+Developers,WebGL,0.1585,web & JavaScript,#e06f0a
+Developers,R,0.1463,R & Python,#2ca02c
+Developers,Power BI,0.1341,spreadsheets & BI,#1f77b4
+Developers,ggplot2,0.1098,R & Python,#2ca02c
+Developers,Matplotlib,0.1098,R & Python,#2ca02c
+Developers,P5/Processing,0.0976,web & JavaScript,#e06f0a
+Developers,Vue,0.0976,web & JavaScript,#e06f0a
+Developers,QGIS,0.0976,maps,#8c564b
+Developers,Angular,0.0854,web & JavaScript,#e06f0a
+Developers,Plotly,0.0854,R & Python,#2ca02c
+Developers,Web Components,0.0732,web & JavaScript,#e06f0a
+Developers,physical materials,0.061,design & by hand,#d62728
+Developers,Highcharts,0.061,web & JavaScript,#e06f0a
+Developers,Qlik,0.061,spreadsheets & BI,#1f77b4
+Developers,Greensock,0.0488,web & JavaScript,#e06f0a
+Developers,Vega,0.0488,web & JavaScript,#e06f0a
+Developers,Datawrapper,0.0366,online chart makers,#9467bd
+Developers,ArcGIS,0.0366,maps,#8c564b
+Developers,Microstrategy,0.0366,spreadsheets & BI,#1f77b4
+Developers,Svelte,0.0244,web & JavaScript,#e06f0a
+Developers,Figma,0.0244,design & by hand,#d62728
+Developers,Google Sheets,0.0122,spreadsheets & BI,#1f77b4
+Developers,Google Data Studio,0.0122,spreadsheets & BI,#1f77b4
+Developers,Gephi,0.0122,networks,#ce6bb0
+Scientists,Python,0.541,R & Python,#2ca02c
+Scientists,R,0.5082,R & Python,#2ca02c
+Scientists,ggplot2,0.4754,R & Python,#2ca02c
+Scientists,Plotly,0.4262,R & Python,#2ca02c
+Scientists,Matplotlib,0.4262,R & Python,#2ca02c
+Scientists,Tableau,0.3279,spreadsheets & BI,#1f77b4
+Scientists,Excel,0.2787,spreadsheets & BI,#1f77b4
+Scientists,D3.js,0.2787,web & JavaScript,#e06f0a
+Scientists,QGIS,0.2459,maps,#8c564b
+Scientists,Illustrator,0.1967,design & by hand,#d62728
+Scientists,pen & paper,0.1967,design & by hand,#d62728
+Scientists,Power BI,0.1967,spreadsheets & BI,#1f77b4
+Scientists,Mapbox,0.1311,maps,#8c564b
+Scientists,Leaflet,0.1311,maps,#8c564b
+Scientists,ArcGIS,0.1148,maps,#8c564b
+Scientists,Canvas,0.082,web & JavaScript,#e06f0a
+Scientists,Vega,0.082,web & JavaScript,#e06f0a
+Scientists,physical materials,0.0656,design & by hand,#d62728
+Scientists,WebGL,0.0656,web & JavaScript,#e06f0a
+Scientists,Highcharts,0.0492,web & JavaScript,#e06f0a
+Scientists,Java,0.0492,R & Python,#2ca02c
+Scientists,React,0.0492,web & JavaScript,#e06f0a
+Scientists,Gephi,0.0492,networks,#ce6bb0
+Scientists,Vue,0.0328,web & JavaScript,#e06f0a
+Scientists,P5/Processing,0.0328,web & JavaScript,#e06f0a
+Scientists,kepler.gl,0.0328,maps,#8c564b
+Scientists,Datawrapper,0.0164,online chart makers,#9467bd
+Scientists,Google Data Studio,0.0164,spreadsheets & BI,#1f77b4
+Scientists,Qlik,0.0164,spreadsheets & BI,#1f77b4
+Scientists,Microstrategy,0.0164,spreadsheets & BI,#1f77b4
+Scientists,Cytoscape,0.0164,networks,#ce6bb0
+Scientists,Web Components,0.0164,web & JavaScript,#e06f0a
+Scientists,Sketch,0.0164,design & by hand,#d62728
+Scientists,Flourish,0.0164,online chart makers,#9467bd
+Scientists,Angular,0.0164,web & JavaScript,#e06f0a
+Journalists,Illustrator,0.7632,design & by hand,#d62728
+Journalists,Excel,0.7368,spreadsheets & BI,#1f77b4
+Journalists,D3.js,0.5789,web & JavaScript,#e06f0a
+Journalists,R,0.4737,R & Python,#2ca02c
+Journalists,QGIS,0.4737,maps,#8c564b
+Journalists,Python,0.4474,R & Python,#2ca02c
+Journalists,ggplot2,0.4211,R & Python,#2ca02c
+Journalists,pen & paper,0.3684,design & by hand,#d62728
+Journalists,Canvas,0.3158,web & JavaScript,#e06f0a
+Journalists,Mapbox,0.2632,maps,#8c564b
+Journalists,Tableau,0.1842,spreadsheets & BI,#1f77b4
+Journalists,WebGL,0.1579,web & JavaScript,#e06f0a
+Journalists,React,0.1579,web & JavaScript,#e06f0a
+Journalists,Highcharts,0.1316,web & JavaScript,#e06f0a
+Journalists,Flourish,0.1316,online chart makers,#9467bd
+Journalists,Web Components,0.1053,web & JavaScript,#e06f0a
+Journalists,Matplotlib,0.1053,R & Python,#2ca02c
+Journalists,P5/Processing,0.0789,web & JavaScript,#e06f0a
+Journalists,ArcGIS,0.0789,maps,#8c564b
+Journalists,Leaflet,0.0526,maps,#8c564b
+Journalists,Power BI,0.0526,spreadsheets & BI,#1f77b4
+Journalists,physical materials,0.0526,design & by hand,#d62728
+Journalists,kepler.gl,0.0526,maps,#8c564b
+Journalists,Java,0.0526,R & Python,#2ca02c
+Journalists,Datawrapper,0.0526,online chart makers,#9467bd
+Journalists,Vega,0.0526,web & JavaScript,#e06f0a
+Journalists,PowerPoint,0.0263,spreadsheets & BI,#1f77b4
+Journalists,Vue,0.0263,web & JavaScript,#e06f0a
+Journalists,Google Sheets,0.0263,spreadsheets & BI,#1f77b4
+Journalists,Figma,0.0263,design & by hand,#d62728
+Journalists,Svelte,0.0263,web & JavaScript,#e06f0a
+Journalists,Gephi,0.0263,networks,#ce6bb0
+Journalists,Angular,0.0263,web & JavaScript,#e06f0a
+Academics,Excel,0.5158,spreadsheets & BI,#1f77b4
+Academics,R,0.4525,R & Python,#2ca02c
+Academics,Tableau,0.4434,spreadsheets & BI,#1f77b4
+Academics,Python,0.4163,R & Python,#2ca02c
+Academics,pen & paper,0.3982,design & by hand,#d62728
+Academics,ggplot2,0.3801,R & Python,#2ca02c
+Academics,D3.js,0.3394,web & JavaScript,#e06f0a
+Academics,Illustrator,0.3303,design & by hand,#d62728
+Academics,Plotly,0.1946,R & Python,#2ca02c
+Academics,Matplotlib,0.1855,R & Python,#2ca02c
+Academics,QGIS,0.1674,maps,#8c564b
+Academics,Mapbox,0.1584,maps,#8c564b
+Academics,Power BI,0.1357,spreadsheets & BI,#1f77b4
+Academics,Leaflet,0.1267,maps,#8c564b
+Academics,React,0.1267,web & JavaScript,#e06f0a
+Academics,ArcGIS,0.1222,maps,#8c564b
+Academics,Vega,0.1176,web & JavaScript,#e06f0a
+Academics,Canvas,0.1176,web & JavaScript,#e06f0a
+Academics,Gephi,0.1086,networks,#ce6bb0
+Academics,WebGL,0.0995,web & JavaScript,#e06f0a
+Academics,P5/Processing,0.095,web & JavaScript,#e06f0a
+Academics,Web Components,0.0724,web & JavaScript,#e06f0a
+Academics,physical materials,0.0633,design & by hand,#d62728
+Academics,kepler.gl,0.0543,maps,#8c564b
+Academics,Highcharts,0.0498,web & JavaScript,#e06f0a
+Academics,Vue,0.0317,web & JavaScript,#e06f0a
+Academics,Cytoscape,0.0317,networks,#ce6bb0
+Academics,Qlik,0.0317,spreadsheets & BI,#1f77b4
+Academics,Java,0.0317,R & Python,#2ca02c
+Academics,Angular,0.0226,web & JavaScript,#e06f0a
+Academics,Flourish,0.0181,online chart makers,#9467bd
+Academics,Semiotic,0.0181,web & JavaScript,#e06f0a
+Academics,Google Sheets,0.009,spreadsheets & BI,#1f77b4
+Academics,Figma,0.009,design & by hand,#d62728
+Academics,PowerPoint,0.009,spreadsheets & BI,#1f77b4
+Academics,Sketch,0.0045,design & by hand,#d62728
+Academics,Datawrapper,0.0045,online chart makers,#9467bd
+Academics,Microstrategy,0.0045,spreadsheets & BI,#1f77b4
+Academics,Google Data Studio,0.0045,spreadsheets & BI,#1f77b4
+Academics,Svelte,0.0045,web & JavaScript,#e06f0a
+Academics,Greensock,0.0045,web & JavaScript,#e06f0a

@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { DEFAULT_OPTIONS, type Cloud, type PlacedWord, type Storm } from '../src/core/storm.ts';
 import { VERSION } from '../src/core/version.ts';
 import { cloudFileNames, cropStorm, stormToJson } from '../src/render/export.ts';
+import { layoutPoster, posterToSvg } from '../src/render/poster.ts';
 
 const word = (text: string, x: number, y: number, width = 40, height = 20): PlacedWord => ({
   text,
@@ -92,5 +93,41 @@ describe('VERSION', () => {
   it('matches package.json', () => {
     const pkg = JSON.parse(readFileSync(join(__dirname, '..', 'package.json'), 'utf8'));
     expect(VERSION).toBe(pkg.version);
+  });
+});
+
+describe('layoutPoster sections', () => {
+  it('puts each section on its own rows under a heading, with the rest of each name as its label', () => {
+    const cloud = (name: string) => ({ name, skipped: [], words: [word('one', 100, 100)] });
+    const s = storm([cloud('Girls · 1910s'), cloud('Girls · 1930s'), cloud('Girls · 1950s'), cloud('Boys · 1910s'), cloud('Boys · 1930s')]);
+    const measurer = { measure: (text: string, size: number) => ({ width: text.length * size * 0.5, height: size }) } as never;
+    const poster = layoutPoster(s, measurer, { shape: 'wide', columns: 3, sections: ' · ', signature: '' });
+    const texts = poster.items.flatMap((i) => (i.type === 'text' ? [i.text] : []));
+    expect(texts).toEqual(['Girls', '1910s', '1930s', '1950s', 'Boys', '1910s', '1930s']);
+    const clouds = poster.items.flatMap((i) => (i.type === 'cloud' ? [i] : []));
+    // The boys start a row of their own, below the girls.
+    expect(clouds[3].y).toBeGreaterThan(clouds[2].y);
+    expect(clouds[3].x).toBeGreaterThan(clouds[0].x); // a short row is centered
+    expect(clouds.map((c) => c.cloud.name)).toEqual(s.clouds.map((c) => c.name));
+  });
+});
+
+describe('posterToSvg', () => {
+  it('marks each legend entry with its color, and words with their text, so a page can highlight them', () => {
+    const s = {
+      ...storm([
+        { name: 'a', skipped: [], words: [{ ...word('one', 100, 100), color: '#aa0000' }] },
+        { name: 'b', skipped: [], words: [{ ...word('two', 200, 150), color: '#0000aa' }] },
+      ]),
+      legend: [
+        { label: 'red things', color: '#aa0000' },
+        { label: 'blue things', color: '#0000aa' },
+      ],
+    };
+    const measurer = { measure: (text: string, size: number) => ({ width: text.length * size * 0.5, height: size }) } as never;
+    const svg = posterToSvg(layoutPoster(s, measurer, { title: 'T' }));
+    expect(svg.match(/data-legend="#aa0000"/g)).toHaveLength(2); // swatch and label
+    expect(svg).toMatch(/<text[^>]*data-legend="#0000aa"[^>]*>blue things<\/text>/);
+    expect(svg).toMatch(/fill="#aa0000"[^>]*data-word="one"/);
   });
 });
