@@ -54,6 +54,22 @@ export function exampleStorm(ex: Example, root: string): Storm {
   return generateStorm(data.docs, exampleStormOptions(ex, data), createCanvasMeasurer((w, h) => createCanvas(w, h), font));
 }
 
-/** A storm as a layout file for the site: JSON, with fractions to 0.001. */
+/**
+ * The Node.js major version, recorded in layout files: on another one the same example can lay out
+ * a little differently (its floating-point maths differs in the last bits, and a layout magnifies
+ * that), so layouts only compare exactly on the version that made them.
+ */
+export const NODE_MAJOR = process.versions.node.split('.')[0];
+
+/** A storm as a layout file for the site: JSON, with fractions to 0.001 and the Node version that made it. */
 export const layoutJson = (storm: Storm): string =>
-  JSON.stringify(storm, (_, v) => (typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 1000) / 1000 : v));
+  JSON.stringify({ ...storm, madeWith: { node: NODE_MAJOR } }, (_, v) =>
+    typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 1000) / 1000 : v,
+  );
+
+/** A layout file's content, to compare: all but how long it took. */
+export function layoutContent(json: string): Storm & { madeWith?: { node: string } } {
+  const s = JSON.parse(json);
+  delete s.stats.millis;
+  return s;
+}

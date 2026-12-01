@@ -361,7 +361,9 @@ again in `web/public/layouts/`. The site shows those layouts and pictures as
 they are: browsers measure text a little differently from Node and from each
 other, so an example laid out again in a browser, even with the same layout
 number, would come out another way. A test fails while the layouts are out of
-date. The README images are `fairytales.png`, `shakespeare.png` and
+date: their look, layout number and words anywhere, and their word positions on
+the Node.js version that made them (its floating-point maths can differ from
+another version's in the last bits). The README images are `fairytales.png`, `shakespeare.png` and
 `comparison.png` from `web/out/examples/` after that run, copied to
 `docs/images/`. The example texts
 are public domain, from Project Gutenberg; `npm run build-corpora` downloads

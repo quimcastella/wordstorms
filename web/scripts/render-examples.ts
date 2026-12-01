@@ -18,7 +18,7 @@ import { drawCloud } from '../src/render/canvas.ts';
 import { cropStorm } from '../src/render/export.ts';
 import { drawPoster, layoutPoster, type PosterContext } from '../src/render/poster.ts';
 import { EXAMPLES, SEPARATE_LOOKS } from '../src/app/example-list.ts';
-import { exampleStorm, layoutJson, readExample, registerFonts } from './example-data.ts';
+import { exampleStorm, layoutContent, layoutJson, readExample, registerFonts } from './example-data.ts';
 import { FONT_LIST } from '../src/app/font-list.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -59,13 +59,7 @@ function drawStorm(storm: Storm, title: string, font: FontSpec): Buffer {
 
 /** Writes a layout file, unless the one there is the same layout (all but how long it took). */
 function writeLayout(file: string, json: string) {
-  const same = (a: string, b: string) => {
-    const [x, y] = [JSON.parse(a), JSON.parse(b)];
-    delete x.stats.millis;
-    delete y.stats.millis;
-    return JSON.stringify(x) === JSON.stringify(y);
-  };
-  if (existsSync(file) && same(readFileSync(file, 'utf8'), json)) return;
+  if (existsSync(file) && JSON.stringify(layoutContent(readFileSync(file, 'utf8'))) === JSON.stringify(layoutContent(json))) return;
   writeFileSync(file, json);
 }
 
