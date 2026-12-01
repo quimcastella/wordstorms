@@ -40,6 +40,11 @@ Changes to the `wordstorms` npm package: the command line and the library.
   on the site.
 - Your own palettes: `palette: { background, colors }`, or `--colors` and
   `--background`.
+- Palettes `nord`, `solarized`, `solarized-dark`, `gruvbox`, `dracula`,
+  `catppuccin`, `okabe-ito` (told apart with any color blindness), `viridis`
+  and `riso`.
+- Fonts `inter`, `iosevka`, `barlow` (condensed), `space` (Space Grotesk),
+  `unbounded` (wide), `garamond`, `dmserif` and `marker` (handwritten).
 - `wordPadding` (`--padding`): room around every word, so neighbors don't
   run together.
 - `stats.orderFlips`: how often shared words swap places between clouds.
@@ -48,8 +53,27 @@ Changes to the `wordstorms` npm package: the command line and the library.
   best-aligned layout.
 - Posters: every cloud on one picture with its name and note, a legend and a
   title (`layoutPoster`, `posterToSvg`, `drawPoster`, `posterToPng`;
-  `--format poster`; a Poster download on the site). Documents take an
-  optional `note`.
+  `--format poster`; a Poster download on the site). Tall posters for phones
+  or wide ones for screens (`shape`, `--shape`), with text sized by the
+  poster's width and wrapped, and signed (`signature`, `--signature`).
+  Sections (`sections`, `--sections`): clouds named like `Girls · 1910s` go
+  in rows under a "Girls" heading, labeled `1910s`.
+  In `posterToSvg`, words carry `data-word` and legend entries `data-legend`
+  (their color), so a page can highlight them.
+  Documents take an optional `note`.
+- Site: separate pages for the front page (an introduction and a gallery of
+  examples), each example (`examples/<id>/`, with its own share picture) and
+  Make your own (`create/`, an editor that fills the window). Four examples
+  made from tables of results (cuisines, baby names, developers' tools, data
+  visualization tools). Examples are shown full width with one Download menu
+  (including an example's table) and Customize. Every example opens on its
+  poster, drawn live (tall on phones, wide on screens), and can switch to its
+  clouds (`#clouds` links to them). A Poster dialog picks tall or
+  wide and sets the title and small print.
+- `--example` runs the site's table examples too (`cuisines`, `baby-names`,
+  `developers`, `dataviz-tools`), with their poster text.
+- Two more fonts, Inter and Iosevka; Fraunces is now drawn heavier (800, with
+  400 for light words).
 - `registerFont` in `wordstorms/node`, and `--font-file` on the command line.
 - `shares` and `aboveAverage`, for turning counts and ratings into storms
   that compare well.

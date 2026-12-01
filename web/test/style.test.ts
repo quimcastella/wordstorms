@@ -155,6 +155,42 @@ describe('posters', () => {
     expect(clouds[2].y).toBeGreaterThan(clouds[0].y);
   });
 
+  it('sizes text by the poster width, for phones, and wraps long lines into even ones', () => {
+    const long = 'A subtitle long enough that it cannot possibly fit on one line of this poster, not even close';
+    const p = layoutPoster(storm, measurer, { title: 'Names', subtitle: long, footnote: 'Source: SSA' });
+    const texts = p.items.flatMap((i) => (i.type === 'text' ? [i] : []));
+    const name = texts.find((t) => t.text === docs[0].name)!;
+    expect(name.size / p.width).toBeGreaterThan(1 / 30); // about 14 px with the poster 360 px wide
+    expect(p.items.filter((i) => i.type === 'cloud' && i.y === p.items.find((c) => c.type === 'cloud')!.y)).toHaveLength(2);
+    const sub = texts.filter((t) => long.includes(t.text));
+    expect(sub.length).toBeGreaterThan(1);
+    expect(sub.map((t) => t.text).join(' ')).toBe(long);
+    const widths = sub.map((t) => measurer.measure(t.text, t.size, 0, true).width);
+    for (const w of widths) expect(sub[0].x + w).toBeLessThanOrEqual(p.width - sub[0].x);
+    expect(Math.min(...widths) / Math.max(...widths)).toBeGreaterThan(0.6);
+  });
+
+  it('wide: more columns than rows, and text for a bigger screen', () => {
+    const tall = layoutPoster(storm, measurer, {});
+    const wide = layoutPoster(storm, measurer, { shape: 'wide' });
+    const clouds = wide.items.filter((i) => i.type === 'cloud');
+    expect(new Set(clouds.map((c) => c.y)).size).toBe(1); // four clouds in one row
+    expect(wide.width / wide.height).toBeGreaterThan(1);
+    expect(tall.width / tall.height).toBeLessThan(1);
+    const nameShare = (p: typeof wide) => p.items.find((i) => i.type === 'text' && i.text === docs[0].name)!;
+    const share = (p: typeof wide) => (nameShare(p) as { size: number }).size / p.width;
+    expect(share(wide)).toBeLessThan(share(tall));
+    expect(() => layoutPoster(storm, measurer, { shape: 'round' as never })).toThrow(/shape/);
+  });
+
+  it('signs the poster at the bottom right, unless told not to', () => {
+    const last = poster.items[poster.items.length - 1];
+    expect(last).toMatchObject({ type: 'text', text: 'Made with Word Storms · wordstorms.org' });
+    const texts = (p: typeof poster) => p.items.flatMap((i) => (i.type === 'text' ? [i.text] : []));
+    expect(texts(layoutPoster(storm, measurer, { signature: 'by me' }))).toContain('by me');
+    expect(texts(layoutPoster(storm, measurer, { signature: '' })).join()).not.toMatch(/wordstorms\.org/);
+  });
+
   it('draws as SVG and PNG', () => {
     const svg = posterToSvg(poster);
     expect(svg).toMatch(/^<svg xmlns="http:\/\/www.w3.org\/2000\/svg"/);

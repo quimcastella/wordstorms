@@ -2,7 +2,24 @@
 // the list too. fonts.ts adds the file URLs for the browser.
 import { DEFAULT_FONT, type FontSpec } from '../measure/canvas.ts';
 
-export type FontId = 'oswald' | 'bricolage' | 'anton' | 'fraunces' | 'zilla' | 'playfair' | 'abril' | 'fredoka' | 'system';
+export type FontId =
+  | 'oswald'
+  | 'bricolage'
+  | 'anton'
+  | 'fraunces'
+  | 'zilla'
+  | 'playfair'
+  | 'abril'
+  | 'fredoka'
+  | 'barlow'
+  | 'space'
+  | 'unbounded'
+  | 'garamond'
+  | 'dmserif'
+  | 'marker'
+  | 'inter'
+  | 'iosevka'
+  | 'system';
 
 export interface FontInfo {
   id: FontId;
@@ -51,7 +68,7 @@ export const FONT_LIST: FontInfo[] = [
     label: 'Fraunces',
     note: 'Soft serif',
     face: 'Fraunces',
-    spec: { family: '"Fraunces", Georgia, serif', weight: 600, lightWeight: 300 },
+    spec: { family: '"Fraunces", Georgia, serif', weight: 800, lightWeight: 400 },
     package: 'fraunces',
   },
   {
@@ -85,6 +102,70 @@ export const FONT_LIST: FontInfo[] = [
     face: 'Fredoka',
     spec: { family: '"Fredoka", "Arial Rounded MT Bold", sans-serif', weight: 600, lightWeight: 300 },
     package: 'fredoka',
+  },
+  {
+    id: 'barlow',
+    label: 'Barlow',
+    note: 'Condensed, like road signs',
+    face: 'Barlow Condensed',
+    spec: { family: '"Barlow Condensed", "Arial Narrow", sans-serif', weight: 700, lightWeight: 300 },
+    package: 'barlow-condensed',
+  },
+  {
+    id: 'space',
+    label: 'Space',
+    note: 'Quirky grotesque',
+    face: 'Space Grotesk',
+    spec: { family: '"Space Grotesk", system-ui, sans-serif', weight: 700, lightWeight: 300 },
+    package: 'space-grotesk',
+  },
+  {
+    id: 'unbounded',
+    label: 'Unbounded',
+    note: 'Wide and bold',
+    face: 'Unbounded',
+    spec: { family: '"Unbounded", system-ui, sans-serif', weight: 800, lightWeight: 300 },
+    package: 'unbounded',
+  },
+  {
+    id: 'garamond',
+    label: 'Garamond',
+    note: 'Book serif',
+    face: 'EB Garamond',
+    spec: { family: '"EB Garamond", Garamond, Georgia, serif', weight: 700, lightWeight: 400 },
+    package: 'eb-garamond',
+  },
+  {
+    id: 'dmserif',
+    label: 'DM Serif',
+    note: 'Magazine headline',
+    face: 'DM Serif Display',
+    spec: { family: '"DM Serif Display", Georgia, serif', weight: 400 },
+    package: 'dm-serif-display',
+  },
+  {
+    id: 'marker',
+    label: 'Marker',
+    note: 'Handwritten with a marker',
+    face: 'Permanent Marker',
+    spec: { family: '"Permanent Marker", "Marker Felt", cursive', weight: 400 },
+    package: 'permanent-marker',
+  },
+  {
+    id: 'inter',
+    label: 'Inter',
+    note: 'Clean, like a dashboard',
+    face: 'Inter Cloud',
+    spec: { family: '"Inter Cloud", Inter, system-ui, sans-serif', weight: 800, lightWeight: 400 },
+    package: 'inter',
+  },
+  {
+    id: 'iosevka',
+    label: 'Iosevka',
+    note: 'Monospace, like code',
+    face: 'Iosevka',
+    spec: { family: '"Iosevka", ui-monospace, monospace', weight: 800, lightWeight: 400 },
+    package: 'iosevka',
   },
   {
     id: 'system',

@@ -76,6 +76,75 @@ export const PALETTES = {
     warm: ['#9b2335', '#a8461b'],
     cool: ['#0b132b', '#1c2541', '#3a506b', '#4a5568'],
   },
+  nord: {
+    label: 'Nord',
+    background: '#2e3440',
+    // Nord's Snow Storm, Frost and Aurora colors on its Polar Night.
+    colors: ['#88c0d0', '#bf616a', '#ebcb8b', '#a3be8c', '#b48ead', '#d08770', '#81a1c1', '#eceff4'],
+    warm: ['#bf616a', '#d08770', '#ebcb8b', '#b48ead'],
+    cool: ['#88c0d0', '#8fbcbb', '#81a1c1', '#a3be8c', '#eceff4'],
+  },
+  solarized: {
+    label: 'Solarized',
+    background: '#fdf6e3',
+    // Solarized's accents on base3. Yellow, cyan and green are a touch darker, to reach 3:1.
+    colors: ['#268bd2', '#dc322f', '#a88300', '#d33682', '#259a8f', '#cb4b16', '#6c71c4', '#7a9200', '#586e75'],
+    warm: ['#dc322f', '#cb4b16', '#a88300', '#d33682'],
+    cool: ['#268bd2', '#259a8f', '#6c71c4', '#7a9200', '#586e75'],
+  },
+  'solarized-dark': {
+    label: 'Solarized dark',
+    background: '#002b36',
+    colors: ['#268bd2', '#dc322f', '#b58900', '#d33682', '#2aa198', '#cb4b16', '#6c71c4', '#859900', '#93a1a1'],
+    warm: ['#dc322f', '#cb4b16', '#b58900', '#d33682'],
+    cool: ['#268bd2', '#2aa198', '#6c71c4', '#859900', '#93a1a1'],
+  },
+  gruvbox: {
+    label: 'Gruvbox',
+    background: '#282828',
+    colors: ['#fb4934', '#b8bb26', '#fabd2f', '#83a598', '#d3869b', '#8ec07c', '#fe8019', '#ebdbb2'],
+    warm: ['#fb4934', '#fabd2f', '#fe8019', '#d3869b'],
+    cool: ['#83a598', '#8ec07c', '#b8bb26', '#ebdbb2'],
+  },
+  dracula: {
+    label: 'Dracula',
+    background: '#282a36',
+    colors: ['#ff79c6', '#bd93f9', '#8be9fd', '#50fa7b', '#ffb86c', '#ff5555', '#f1fa8c', '#f8f8f2'],
+    warm: ['#ff79c6', '#ffb86c', '#ff5555', '#f1fa8c'],
+    cool: ['#bd93f9', '#8be9fd', '#50fa7b', '#f8f8f2'],
+  },
+  catppuccin: {
+    label: 'Catppuccin',
+    background: '#1e1e2e',
+    // Mocha.
+    colors: ['#f38ba8', '#89b4fa', '#fab387', '#a6e3a1', '#cba6f7', '#f9e2af', '#94e2d5', '#f5c2e7'],
+    warm: ['#f38ba8', '#fab387', '#f9e2af', '#eba0ac'],
+    cool: ['#89b4fa', '#a6e3a1', '#cba6f7', '#94e2d5', '#74c7ec'],
+  },
+  'okabe-ito': {
+    label: 'Okabe-Ito',
+    background: '#111111',
+    // Okabe and Ito's colors, told apart with any kind of color blindness. Their black is the background.
+    colors: ['#e69f00', '#56b4e9', '#009e73', '#f0e442', '#0072b2', '#d55e00', '#cc79a7'],
+    warm: ['#e69f00', '#d55e00', '#cc79a7', '#f0e442'],
+    cool: ['#56b4e9', '#009e73', '#0072b2'],
+  },
+  viridis: {
+    label: 'Viridis',
+    background: '#0d1117',
+    // In order, so coloring by peak cloud runs along it. Its darkest purples are left out, for contrast.
+    colors: ['#2c728e', '#21918c', '#27ad81', '#5ec962', '#aadc32', '#fde725'],
+    warm: ['#fde725', '#aadc32', '#5ec962'],
+    cool: ['#2c728e', '#21918c', '#27ad81'],
+  },
+  riso: {
+    label: 'Riso',
+    background: '#f7f3ea',
+    // Risograph inks on paper; the fluorescent pink and yellow are too pale for 3:1.
+    colors: ['#0078bf', '#f15060', '#00838a', '#765ba7', '#d2515e', '#3255a4', '#914e72'],
+    warm: ['#f15060', '#d2515e', '#914e72'],
+    cool: ['#0078bf', '#00838a', '#765ba7', '#3255a4'],
+  },
   classic: {
     label: 'Classic',
     background: '#ffffff',

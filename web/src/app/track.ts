@@ -8,7 +8,7 @@ type From = 'own' | string; // 'own', or the id of the example Make your own sta
 
 export type Events = {
   /** An example shown under Explore examples: on arrival (`landed`, from the link or the default) or picked. */
-  'Example View': { example: string; how: 'landed' | 'picked' };
+  'Example View': { example: string; how: 'landed' | 'picked' | 'gallery' };
   /** "Change this example" or a Start from card: an example opened under Make your own. */
   'Example Tweak': { example: string };
   /** Your own documents added under Make your own. */
@@ -19,7 +19,9 @@ export type Events = {
   'Setting Change': { setting: string; value?: string };
   /** A word clicked to pin it in every cloud. */
   'Word Pin': Record<string, never>;
-  'Download': { format: 'svg' | 'png' | 'json' | 'poster'; from: From; documents: string };
+  /** A legend color clicked to pin its words (a category, or the cloud they peak in). */
+  'Legend Pin': Record<string, never>;
+  'Download': { format: 'svg' | 'png' | 'json' | 'poster' | 'csv'; from: From; documents: string };
   'Copy BibTeX': Record<string, never>;
   /** Plausible's standard name for outbound link clicks. */
   'Outbound Link: Click': { url: string };

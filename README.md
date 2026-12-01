@@ -39,8 +39,15 @@ differs: Andersen's *Gerda* and *Kay*, Perrault's *ogre* and *Cinderella*.
 ## Quick start
 
 **In a browser:** go to [wordstorms.org](https://wordstorms.org), pick an
-example, or drop in your own `.txt` files, a `.csv` of results (see
-[Data that isn't text](#data-that-isnt-text)) or paste text.
+example from the gallery, or drop in your own `.txt` files, a `.csv` of
+results (see [Data that isn't text](#data-that-isnt-text)) or paste text.
+Every example has its own page, like
+[wordstorms.org/examples/cuisines/](https://wordstorms.org/examples/cuisines/),
+and Customize opens it with its settings, to change them or swap in your own
+files while keeping its font and colors. Examples open on their poster, with
+a switch to see just the clouds. On both, hover over or tap a word to find it
+in every cloud, and pick a color in the legend to see all its words. In Make your own, Look ›
+Layout switches between a word storm and separate clouds, to compare.
 
 **On the command line**, with [Node.js](https://nodejs.org) 22.18 or newer:
 
@@ -129,11 +136,11 @@ are relative to where you run it.
 | `--contrast <0.1-3>` | Size differences: 1 is the original scale, higher is more dramatic (the site's slider covers 0.5–1.5) | 1 |
 | `--vertical <0-1>` | Share of vertical words | 0.29 |
 | `--mark <how>` | Set shared words apart: `none`, `weight` (words in only one cloud are drawn thin) or `warmth` (warm colors for words in several clouds) | `none` |
-| `-p, --palette <name>` | `storm`, `ocean`, `sunset`, `crayon`, `forest`, `midnight`, `parchment`, `ink`, `classic` | `storm` |
+| `-p, --palette <name>` | `storm`, `ocean`, `sunset`, `crayon`, `forest`, `midnight`, `parchment`, `ink`, `nord`, `solarized`, `solarized-dark`, `gruvbox`, `dracula`, `catppuccin`, `okabe-ito`, `viridis`, `riso`, `classic` | `storm` |
 | `--colors <list>` | Your own word colors instead of the palette's, like `"#b3361b,#3f6e2a,#5e3a1c"` | |
 | `--background <color>` | Your own background, like `"#f3e8d0"` | |
 | `--color <how>` | How words get colors: `random`, `category` (from a CSV's category column; the default when there is one) or `peak` (the cloud a word is most prominent in, as a ramp of `--colors` from the first cloud to the last) | `random` |
-| `--font <id>` | `oswald`, `bricolage`, `anton`, `fraunces`, `zilla`, `playfair`, `abril`, `fredoka`, `system` | `oswald` |
+| `--font <id>` | `oswald`, `bricolage`, `anton`, `fraunces`, `zilla`, `playfair`, `abril`, `fredoka`, `barlow`, `space`, `unbounded`, `garamond`, `dmserif`, `marker`, `inter`, `iosevka`, `system` | `oswald` |
 | `--font-file <file>` | A font file (`.ttf`, `.otf`, `.woff`, `.woff2`) instead of `--font`. Repeat it for each weight as `file:weight`, like `--font-file Bold.ttf:700 --font-file Light.ttf:300`: words use the heaviest, and with `--mark weight` unshared words the lightest | |
 | `--padding <em>` | Room around every word, 0–1 of its size, so neighbors don't run together. 0.04 is a thin gap | 0 |
 | `--tries <n>` | Lay the storm out with `n` layout numbers from `--seed` on and keep the most compact, best aligned one (shared words in the same spots and the same order); it prints the number to use again | 1 |
@@ -142,7 +149,10 @@ are relative to where you run it.
 | `--ignore <words>` | Extra words to leave out, comma-separated | |
 | `-s, --seed <n>` | Layout number; the same number gives the same layout | 123456 |
 | `--title`, `--subtitle`, `--footnote <text>` | Text for the poster | |
-| `--columns <n>` | Clouds per row on the poster | about square |
+| `--shape tall\|wide` | Poster for phones held upright (`tall`: about two columns, big text) or for screens and slides (`wide`: more columns than rows, text sized for a screen) | `tall` |
+| `--columns <n>` | Clouds per row on the poster | from `--shape` |
+| `--sections <sep>` | Split cloud names at `<sep>` into a poster section and a name: with `" · "`, clouds named `Girls · 1910s` go in rows under a "Girls" heading, labeled `1910s` | |
+| `--signature <text>` | Credit line at the poster's bottom right; `""` for none | Made with Word Storms · wordstorms.org |
 | `--example <id>` | Use a built-in example's documents and look instead of files; other options override it | |
 | `-v, --version` | Show the version | |
 
@@ -176,6 +186,11 @@ legend, and `color` sets a category's color. Columns can also be called
 npx wordstorms cuisines.csv -f poster --title "What the world cooks with" \
   --font fraunces --background "#f3e8d0" --vertical 0 --padding 0.04 --tries 12
 ```
+
+The site's four table examples are in [examples/data/](examples/data/), with
+where each comes from; `npx wordstorms --example cuisines -f poster` (or
+`baby-names`, `developers`, `dataviz-tools`) makes one with its own look and
+poster text.
 
 For clouds in an order, like decades, `--color peak` colors each word by the
 cloud where it's most prominent, so each cloud shows which words are its own
@@ -271,6 +286,8 @@ that made it, `cloudFileNames` gives safe file names, `drawCloud` draws a
 cloud on a canvas, and `stormToHtml` makes the side-by-side page.
 `layoutPoster` lays out a poster (title, clouds with names and notes, legend,
 footnote) that `posterToSvg`, `drawPoster` and, in Node.js, `posterToPng` draw.
+Its text is sized by the poster's width, so it stays readable when the poster
+is shrunk to fit a phone.
 For data, `docsFromCsv` and `tableToDocs` read tables, `shares` turns weights
 into shares of the total, and `aboveAverage` keeps what sets each document
 apart.
@@ -303,9 +320,14 @@ cd wordstorms/web
 npm install
 ```
 
-`npm run dev` starts the site at http://localhost:5173. Link to an example with
-`?example=shakespeare` (or `holmes`, `fairytales`), or go straight to Make your
-own with `#create`.
+`npm run dev` starts the site at http://localhost:5173. Each example has its
+own page at `examples/<id>/` (ids in [example-list.ts](web/src/app/example-list.ts)),
+and Make your own is at `create/`, or `create/?from=<id>` to start from an
+example. They're all `index.html`, told apart on `<html data-page>`; a small
+plugin in [vite.config.ts](web/vite.config.ts) serves them in development and
+writes them, with each example's title and share picture, and the sitemap
+into the build. `npm run preview` serves the build. Old `?example=<id>` and
+`#create` links still work.
 
 | Command | What it does |
 |---|---|
@@ -315,7 +337,7 @@ own with `#create`.
 | `npm run build:lib` | Compiles the library into `web/dist-lib/` for publishing (`npm publish` runs it too) |
 | `npm test` | Unit and layout tests |
 | `npm run typecheck` | TypeScript checks |
-| `npm run render-examples` | Renders the examples to PNG in `web/out/examples/` |
+| `npm run render-examples` | Renders the examples to PNG in `web/out/examples/`, and the gallery pictures and share cards in `web/public/gallery/` |
 | `npm run build-corpora` | Rebuilds the example texts from Project Gutenberg |
 | `npm run build` | Production build in `web/dist/` |
 
@@ -329,12 +351,13 @@ Where things are:
 | [web/src/app/](web/src/app/), [web/index.html](web/index.html) | The site. Each example's look (font, colors, settings, layout number, hidden ignore list) and its note are in [example-list.ts](web/src/app/example-list.ts); fonts ([Fontsource](https://fontsource.org) packages) in [font-list.ts](web/src/app/font-list.ts) and [fonts.ts](web/src/app/fonts.ts) |
 | [web/scripts/](web/scripts/) | Command line, example rendering, corpus building |
 | [web/test/](web/test/) | Tests |
-| [examples/](examples/) | The example texts |
+| [examples/](examples/) | The example texts, and the example tables in [examples/data/](examples/data/) |
 | [docs/images/](docs/images/) | Images for this README |
 | [archive/](archive/) | Keepsakes from the original 2012 Java version; the full code is at the `java-original` tag |
 
-After changing an example, run `npm run render-examples` to check how all three
-look. The README images are `fairytales.png`, `shakespeare.png` and
+After changing an example or the layout, run `npm run render-examples` to check
+how they all look and to redraw the gallery's pictures, which the site shows
+as they are (they don't follow layout changes on their own). The README images are `fairytales.png`, `shakespeare.png` and
 `comparison.png` from `web/out/examples/` after that run, copied to
 `docs/images/`. The example texts
 are public domain, from Project Gutenberg; `npm run build-corpora` downloads

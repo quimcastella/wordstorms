@@ -1,26 +1,70 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { EXAMPLES } from '../src/app/example-list.ts';
+import { EXAMPLES, exampleOptions } from '../src/app/example-list.ts';
 import { FONT_LIST } from '../src/app/font-list.ts';
+import { isHexColor } from '../src/core/color.ts';
 import { PALETTES } from '../src/core/palettes.ts';
+import { readExample } from '../scripts/example-data.ts';
 
-const html = readFileSync(join(__dirname, '..', 'index.html'), 'utf8');
-const shapes = [...html.matchAll(/<option value="(\d+x\d+)"/g)].map((m) => m[1]);
+const root = join(__dirname, '..', '..', 'examples');
 const onStep = (v: number, steps: number) => Math.abs(v * steps - Math.round(v * steps)) < 1e-9;
 
 describe('example looks', () => {
   it('only use values the panel controls can show', () => {
-    expect(shapes.length).toBeGreaterThan(0);
     for (const { id, look } of EXAMPLES) {
       const o = look.options;
       expect(FONT_LIST.map((f) => f.id), id).toContain(look.font);
-      expect(Object.keys(PALETTES), id).toContain(o.palette);
-      expect(shapes, id).toContain(`${o.width}x${o.height}`);
-      expect(o.maxWords % 5 === 0 && o.maxWords >= 10 && o.maxWords <= 80, `${id} words`).toBe(true);
+      if (typeof o.palette === 'string') expect(Object.keys(PALETTES), id).toContain(o.palette);
+      else expect([o.palette.background, ...o.palette.colors].every(isHexColor), `${id} palette`).toBe(true);
+      expect(Number.isInteger(o.maxWords) && o.maxWords >= 10 && o.maxWords <= 80, `${id} words`).toBe(true);
       expect(onStep(o.distinctiveness, 10) && o.distinctiveness <= 1, `${id} distinctiveness`).toBe(true);
       expect(onStep(o.sizeExponent, 10) && o.sizeExponent >= 0.5 && o.sizeExponent <= 1.5, `${id} size`).toBe(true);
-      expect(onStep(o.verticalShare, 14) && o.verticalShare <= 1, `${id} vertical`).toBe(true);
+      // Any share: the panel keeps it until the slider moves.
+      expect(o.verticalShare >= 0 && o.verticalShare <= 1, `${id} vertical`).toBe(true);
+    }
+  });
+
+  it('have unique ids, a tagline, a source, poster text and their pictures', () => {
+    expect(new Set(EXAMPLES.map((e) => e.id)).size).toBe(EXAMPLES.length);
+    for (const ex of EXAMPLES) {
+      expect(ex.tagline, ex.id).toBeTruthy();
+      expect(ex.source.url, ex.id).toMatch(/^https:\/\//);
+      // Example pages open on the poster.
+      expect(ex.poster?.subtitle, ex.id).toBeTruthy();
+      expect(ex.poster?.footnote, ex.id).toBeTruthy();
+      for (const file of [`${ex.id}.webp`, `${ex.id}-480.webp`, `${ex.id}-card.jpg`]) {
+        expect(existsSync(join(__dirname, '..', 'public', 'gallery', file)), file).toBe(true);
+      }
+    }
+  });
+});
+
+describe('example data', () => {
+  it('gives each example its clouds in the listed order', () => {
+    for (const ex of EXAMPLES) {
+      const data = readExample(ex, root);
+      expect(data.docs.map((d) => d.name), ex.id).toEqual(ex.docs);
+    }
+  });
+
+  it('colors every word of a table example by category, with a color for each category', () => {
+    for (const ex of EXAMPLES.filter((e) => e.kind === 'table')) {
+      const data = readExample(ex, root);
+      expect(exampleOptions(ex).colorBy, ex.id).toBe('category');
+      for (const d of data.docs) {
+        const words = 'words' in d && d.words ? (d.words instanceof Map ? [...d.words.keys()] : Object.keys(d.words)) : [];
+        expect(words.length, ex.id).toBeGreaterThan(0);
+        for (const word of words) expect(data.categories[word], `${ex.id}: ${word}`).toBeTruthy();
+      }
+      for (const c of new Set(Object.values(data.categories))) expect(isHexColor(data.categoryColors[c] ?? ''), `${ex.id}: ${c}`).toBe(true);
+    }
+  });
+
+  it('keeps the tables small enough to ship with the site', () => {
+    for (const ex of EXAMPLES.filter((e) => e.kind === 'table')) {
+      if (ex.kind !== 'table') continue;
+      expect(readFileSync(join(root, 'data', ex.csv)).length, ex.id).toBeLessThan(200_000);
     }
   });
 });

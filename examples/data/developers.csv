@@ -1,0 +1,390 @@
+cloud,word,weight,category,color
+Front-end,JavaScript,0.8264,programming languages,#b48ead
+Front-end,Bash,0.3305,shells,#d08770
+Front-end,HTML/CSS,0.7866,HTML/CSS & front-end frameworks,#8fbcbb
+Front-end,Node.js,0.4456,back-end & runtimes,#bf616a
+Front-end,SQL,0.295,databases & SQL,#a3be8c
+Front-end,AWS,0.2218,cloud & hosting,#ebcb8b
+Front-end,Docker,0.2824,containers & infrastructure,#81a1c1
+Front-end,TypeScript,0.7218,programming languages,#b48ead
+Front-end,React,0.5439,HTML/CSS & front-end frameworks,#8fbcbb
+Front-end,Next.js,0.2824,HTML/CSS & front-end frameworks,#8fbcbb
+Front-end,PostgreSQL,0.2741,databases & SQL,#a3be8c
+Front-end,Python,0.2699,programming languages,#b48ead
+Front-end,MySQL,0.2071,databases & SQL,#a3be8c
+Front-end,Angular,0.1757,HTML/CSS & front-end frameworks,#8fbcbb
+Front-end,SQLite,0.1653,databases & SQL,#a3be8c
+Front-end,Vue.js,0.1569,HTML/CSS & front-end frameworks,#8fbcbb
+Front-end,Express,0.1506,back-end & runtimes,#bf616a
+Front-end,Java,0.1506,programming languages,#b48ead
+Front-end,Cloudflare,0.1485,cloud & hosting,#ebcb8b
+Front-end,PHP,0.1485,programming languages,#b48ead
+Front-end,Vercel,0.1485,cloud & hosting,#ebcb8b
+Front-end,jQuery,0.1276,HTML/CSS & front-end frameworks,#8fbcbb
+Front-end,PowerShell,0.1255,shells,#d08770
+Front-end,Supabase,0.1213,databases & SQL,#a3be8c
+Front-end,C#,0.1109,programming languages,#b48ead
+Front-end,MongoDB,0.1088,databases & SQL,#a3be8c
+Front-end,Google Cloud,0.1004,cloud & hosting,#ebcb8b
+Front-end,Firebase,0.0921,cloud & hosting,#ebcb8b
+Front-end,Go,0.09,programming languages,#b48ead
+Front-end,WordPress,0.09,back-end & runtimes,#bf616a
+Front-end,Netlify,0.0858,cloud & hosting,#ebcb8b
+Front-end,Azure,0.0837,cloud & hosting,#ebcb8b
+Front-end,MariaDB,0.0837,databases & SQL,#a3be8c
+Front-end,C++,0.0774,programming languages,#b48ead
+Front-end,Astro,0.0732,HTML/CSS & front-end frameworks,#8fbcbb
+Front-end,Rust,0.0732,programming languages,#b48ead
+Front-end,Kubernetes,0.0711,containers & infrastructure,#81a1c1
+Front-end,Svelte,0.0711,HTML/CSS & front-end frameworks,#8fbcbb
+Front-end,Kotlin,0.0649,programming languages,#b48ead
+Front-end,Bun,0.0607,back-end & runtimes,#bf616a
+Front-end,Redis,0.0607,databases & SQL,#a3be8c
+Front-end,SvelteKit,0.0607,HTML/CSS & front-end frameworks,#8fbcbb
+Front-end,C,0.0586,programming languages,#b48ead
+Front-end,FastAPI,0.0586,back-end & runtimes,#bf616a
+Front-end,DigitalOcean,0.0544,cloud & hosting,#ebcb8b
+Front-end,Nuxt,0.0544,HTML/CSS & front-end frameworks,#8fbcbb
+Front-end,SQL Server,0.0544,databases & SQL,#a3be8c
+Front-end,NestJS,0.0523,back-end & runtimes,#bf616a
+Front-end,ASP.NET Core,0.0502,back-end & runtimes,#bf616a
+Front-end,Firestore,0.0481,databases & SQL,#a3be8c
+Front-end,Swift,0.046,programming languages,#b48ead
+Front-end,Terraform,0.0439,containers & infrastructure,#81a1c1
+Front-end,ASP.NET,0.0418,back-end & runtimes,#bf616a
+Front-end,Oracle,0.0397,databases & SQL,#a3be8c
+Front-end,AngularJS,0.0377,HTML/CSS & front-end frameworks,#8fbcbb
+Front-end,Laravel,0.0377,back-end & runtimes,#bf616a
+Front-end,Remix,0.0377,HTML/CSS & front-end frameworks,#8fbcbb
+Front-end,Elasticsearch,0.0356,databases & SQL,#a3be8c
+Front-end,Firebase RTDB,0.0356,databases & SQL,#a3be8c
+Front-end,Preact,0.0356,HTML/CSS & front-end frameworks,#8fbcbb
+Front-end,DynamoDB,0.0335,databases & SQL,#a3be8c
+Front-end,Lua,0.0335,programming languages,#b48ead
+Front-end,Spring Boot,0.0335,back-end & runtimes,#bf616a
+DevOps,Docker,0.713,containers & infrastructure,#81a1c1
+DevOps,Bash,0.6783,shells,#d08770
+DevOps,Python,0.6551,programming languages,#b48ead
+DevOps,PostgreSQL,0.5739,databases & SQL,#a3be8c
+DevOps,Kubernetes,0.5536,containers & infrastructure,#81a1c1
+DevOps,AWS,0.5304,cloud & hosting,#ebcb8b
+DevOps,Terraform,0.4986,containers & infrastructure,#81a1c1
+DevOps,JavaScript,0.4783,programming languages,#b48ead
+DevOps,SQL,0.4696,databases & SQL,#a3be8c
+DevOps,Ansible,0.4435,containers & infrastructure,#81a1c1
+DevOps,HTML/CSS,0.4174,HTML/CSS & front-end frameworks,#8fbcbb
+DevOps,Helm,0.4087,containers & infrastructure,#81a1c1
+DevOps,TypeScript,0.3333,programming languages,#b48ead
+DevOps,Go,0.3246,programming languages,#b48ead
+DevOps,MySQL,0.3246,databases & SQL,#a3be8c
+DevOps,Node.js,0.3159,back-end & runtimes,#bf616a
+DevOps,Redis,0.3043,databases & SQL,#a3be8c
+DevOps,Java,0.2986,programming languages,#b48ead
+DevOps,SQLite,0.2986,databases & SQL,#a3be8c
+DevOps,PowerShell,0.2754,shells,#d08770
+DevOps,Azure,0.2696,cloud & hosting,#ebcb8b
+DevOps,Cloudflare,0.2667,cloud & hosting,#ebcb8b
+DevOps,Elasticsearch,0.2551,databases & SQL,#a3be8c
+DevOps,MariaDB,0.2522,databases & SQL,#a3be8c
+DevOps,Google Cloud,0.2435,cloud & hosting,#ebcb8b
+DevOps,Podman,0.2319,containers & infrastructure,#81a1c1
+DevOps,React,0.2232,HTML/CSS & front-end frameworks,#8fbcbb
+DevOps,MongoDB,0.171,databases & SQL,#a3be8c
+DevOps,PHP,0.1681,programming languages,#b48ead
+DevOps,Next.js,0.1652,HTML/CSS & front-end frameworks,#8fbcbb
+DevOps,FastAPI,0.1536,back-end & runtimes,#bf616a
+DevOps,DynamoDB,0.1478,databases & SQL,#a3be8c
+DevOps,Rust,0.1449,programming languages,#b48ead
+DevOps,Flask,0.142,back-end & runtimes,#bf616a
+DevOps,SQL Server,0.142,databases & SQL,#a3be8c
+DevOps,C#,0.1391,programming languages,#b48ead
+DevOps,C++,0.1391,programming languages,#b48ead
+DevOps,C,0.1362,programming languages,#b48ead
+DevOps,OpenTofu,0.1362,containers & infrastructure,#81a1c1
+DevOps,Spring Boot,0.1275,back-end & runtimes,#bf616a
+DevOps,Hetzner,0.1188,cloud & hosting,#ebcb8b
+DevOps,Valkey,0.113,databases & SQL,#a3be8c
+DevOps,Vue.js,0.113,HTML/CSS & front-end frameworks,#8fbcbb
+DevOps,jQuery,0.113,HTML/CSS & front-end frameworks,#8fbcbb
+DevOps,Django,0.1101,back-end & runtimes,#bf616a
+DevOps,Angular,0.1072,HTML/CSS & front-end frameworks,#8fbcbb
+DevOps,Groovy,0.1072,programming languages,#b48ead
+DevOps,DigitalOcean,0.1014,cloud & hosting,#ebcb8b
+DevOps,WordPress,0.0986,back-end & runtimes,#bf616a
+DevOps,Express,0.0928,back-end & runtimes,#bf616a
+DevOps,Rancher,0.0841,containers & infrastructure,#81a1c1
+DevOps,Kotlin,0.0812,programming languages,#b48ead
+DevOps,OpenShift,0.0812,containers & infrastructure,#81a1c1
+DevOps,Oracle,0.0812,databases & SQL,#a3be8c
+DevOps,Vercel,0.0783,cloud & hosting,#ebcb8b
+DevOps,Lua,0.0754,programming languages,#b48ead
+DevOps,ASP.NET Core,0.0725,back-end & runtimes,#bf616a
+DevOps,Bun,0.0725,back-end & runtimes,#bf616a
+DevOps,InfluxDB,0.0725,databases & SQL,#a3be8c
+DevOps,Firebase,0.0696,cloud & hosting,#ebcb8b
+DevOps,AngularJS,0.0638,HTML/CSS & front-end frameworks,#8fbcbb
+DevOps,Laravel,0.0638,back-end & runtimes,#bf616a
+DevOps,Oracle Cloud,0.0638,cloud & hosting,#ebcb8b
+DevOps,Ruby,0.0609,programming languages,#b48ead
+DevOps,ClickHouse,0.0551,databases & SQL,#a3be8c
+DevOps,Supabase,0.0551,databases & SQL,#a3be8c
+DevOps,Netlify,0.0493,cloud & hosting,#ebcb8b
+DevOps,Cassandra,0.0464,databases & SQL,#a3be8c
+DevOps,Perl,0.0464,programming languages,#b48ead
+DevOps,Snowflake,0.0464,databases & SQL,#a3be8c
+DevOps,ASP.NET,0.0435,back-end & runtimes,#bf616a
+DevOps,Pulumi,0.0435,containers & infrastructure,#81a1c1
+DevOps,Rails,0.0435,back-end & runtimes,#bf616a
+DevOps,BigQuery,0.0406,databases & SQL,#a3be8c
+DevOps,DuckDB,0.0406,databases & SQL,#a3be8c
+DevOps,Redshift,0.0406,databases & SQL,#a3be8c
+DevOps,Svelte,0.0406,HTML/CSS & front-end frameworks,#8fbcbb
+DevOps,htmx,0.0406,HTML/CSS & front-end frameworks,#8fbcbb
+DevOps,Databricks,0.0377,databases & SQL,#a3be8c
+DevOps,H2,0.0377,databases & SQL,#a3be8c
+DevOps,Astro,0.0348,HTML/CSS & front-end frameworks,#8fbcbb
+DevOps,NestJS,0.0348,back-end & runtimes,#bf616a
+DevOps,Scaleway,0.0348,cloud & hosting,#ebcb8b
+DevOps,Dart,0.0319,programming languages,#b48ead
+DevOps,OVHcloud,0.0319,cloud & hosting,#ebcb8b
+DevOps,Swift,0.0319,programming languages,#b48ead
+Data & AI,Python,0.8483,programming languages,#b48ead
+Data & AI,SQL,0.5746,databases & SQL,#a3be8c
+Data & AI,Bash,0.49,shells,#d08770
+Data & AI,PostgreSQL,0.4652,databases & SQL,#a3be8c
+Data & AI,Docker,0.4328,containers & infrastructure,#81a1c1
+Data & AI,HTML/CSS,0.3905,HTML/CSS & front-end frameworks,#8fbcbb
+Data & AI,JavaScript,0.3905,programming languages,#b48ead
+Data & AI,SQLite,0.3433,databases & SQL,#a3be8c
+Data & AI,FastAPI,0.3259,back-end & runtimes,#bf616a
+Data & AI,AWS,0.3159,cloud & hosting,#ebcb8b
+Data & AI,TypeScript,0.2711,programming languages,#b48ead
+Data & AI,MySQL,0.2388,databases & SQL,#a3be8c
+Data & AI,Google Cloud,0.2313,cloud & hosting,#ebcb8b
+Data & AI,C++,0.2164,programming languages,#b48ead
+Data & AI,Kubernetes,0.2015,containers & infrastructure,#81a1c1
+Data & AI,React,0.2015,HTML/CSS & front-end frameworks,#8fbcbb
+Data & AI,Redis,0.2015,databases & SQL,#a3be8c
+Data & AI,PowerShell,0.1965,shells,#d08770
+Data & AI,R,0.1841,programming languages,#b48ead
+Data & AI,MongoDB,0.1816,databases & SQL,#a3be8c
+Data & AI,Azure,0.1791,cloud & hosting,#ebcb8b
+Data & AI,Node.js,0.1766,back-end & runtimes,#bf616a
+Data & AI,SQL Server,0.1766,databases & SQL,#a3be8c
+Data & AI,C,0.1716,programming languages,#b48ead
+Data & AI,Java,0.1642,programming languages,#b48ead
+Data & AI,Flask,0.1542,back-end & runtimes,#bf616a
+Data & AI,Rust,0.1517,programming languages,#b48ead
+Data & AI,BigQuery,0.1493,databases & SQL,#a3be8c
+Data & AI,Go,0.1493,programming languages,#b48ead
+Data & AI,DuckDB,0.1368,databases & SQL,#a3be8c
+Data & AI,Cloudflare,0.1219,cloud & hosting,#ebcb8b
+Data & AI,Next.js,0.1219,HTML/CSS & front-end frameworks,#8fbcbb
+Data & AI,Databricks,0.1194,databases & SQL,#a3be8c
+Data & AI,Django,0.1169,back-end & runtimes,#bf616a
+Data & AI,Elasticsearch,0.1169,databases & SQL,#a3be8c
+Data & AI,Terraform,0.1119,containers & infrastructure,#81a1c1
+Data & AI,C#,0.1095,programming languages,#b48ead
+Data & AI,Podman,0.097,containers & infrastructure,#81a1c1
+Data & AI,DynamoDB,0.0896,databases & SQL,#a3be8c
+Data & AI,Lua,0.0896,programming languages,#b48ead
+Data & AI,Supabase,0.0871,databases & SQL,#a3be8c
+Data & AI,MariaDB,0.0846,databases & SQL,#a3be8c
+Data & AI,Vercel,0.0821,cloud & hosting,#ebcb8b
+Data & AI,PHP,0.0746,programming languages,#b48ead
+Data & AI,Snowflake,0.0746,databases & SQL,#a3be8c
+Data & AI,Oracle,0.0721,databases & SQL,#a3be8c
+Data & AI,Angular,0.0697,HTML/CSS & front-end frameworks,#8fbcbb
+Data & AI,Express,0.0672,back-end & runtimes,#bf616a
+Data & AI,MATLAB,0.0672,programming languages,#b48ead
+Data & AI,VBA,0.0672,programming languages,#b48ead
+Data & AI,WordPress,0.0647,back-end & runtimes,#bf616a
+Data & AI,Helm,0.0597,containers & infrastructure,#81a1c1
+Data & AI,Neo4j,0.0597,databases & SQL,#a3be8c
+Data & AI,jQuery,0.0597,HTML/CSS & front-end frameworks,#8fbcbb
+Data & AI,Kotlin,0.0572,programming languages,#b48ead
+Data & AI,Firebase,0.0547,cloud & hosting,#ebcb8b
+Data & AI,Ansible,0.0522,containers & infrastructure,#81a1c1
+Data & AI,Firestore,0.0522,databases & SQL,#a3be8c
+Data & AI,Bun,0.0498,back-end & runtimes,#bf616a
+Data & AI,Cosmos DB,0.0498,databases & SQL,#a3be8c
+Data & AI,Vue.js,0.0498,HTML/CSS & front-end frameworks,#8fbcbb
+Data & AI,MicroPython,0.0448,programming languages,#b48ead
+Data & AI,Julia,0.0423,programming languages,#b48ead
+Data & AI,ASP.NET Core,0.0398,back-end & runtimes,#bf616a
+Data & AI,ClickHouse,0.0398,databases & SQL,#a3be8c
+Data & AI,Fortran,0.0398,programming languages,#b48ead
+Data & AI,MS Access,0.0398,databases & SQL,#a3be8c
+Data & AI,Redshift,0.0398,databases & SQL,#a3be8c
+Data & AI,DigitalOcean,0.0373,cloud & hosting,#ebcb8b
+Data & AI,OpenShift,0.0373,containers & infrastructure,#81a1c1
+Data & AI,Swift,0.0373,programming languages,#b48ead
+Data & AI,ASP.NET,0.0348,back-end & runtimes,#bf616a
+Data & AI,Firebase RTDB,0.0348,databases & SQL,#a3be8c
+Data & AI,Netlify,0.0348,cloud & hosting,#ebcb8b
+Data & AI,Rancher,0.0348,containers & infrastructure,#81a1c1
+Data & AI,Ruby,0.0348,programming languages,#b48ead
+Data & AI,Svelte,0.0348,HTML/CSS & front-end frameworks,#8fbcbb
+Data & AI,Assembly,0.0323,programming languages,#b48ead
+Data & AI,Dart,0.0323,programming languages,#b48ead
+Data & AI,Db2,0.0323,databases & SQL,#a3be8c
+Data & AI,Hetzner,0.0323,cloud & hosting,#ebcb8b
+Data & AI,IBM Cloud,0.0323,cloud & hosting,#ebcb8b
+Data & AI,VB.NET,0.0323,programming languages,#b48ead
+Mobile,Kotlin,0.548,programming languages,#b48ead
+Mobile,Swift,0.4633,programming languages,#b48ead
+Mobile,SQLite,0.4266,databases & SQL,#a3be8c
+Mobile,JavaScript,0.3446,programming languages,#b48ead
+Mobile,Firebase,0.3362,cloud & hosting,#ebcb8b
+Mobile,Bash,0.3305,shells,#d08770
+Mobile,Python,0.3164,programming languages,#b48ead
+Mobile,Java,0.3107,programming languages,#b48ead
+Mobile,HTML/CSS,0.3051,HTML/CSS & front-end frameworks,#8fbcbb
+Mobile,SQL,0.2797,databases & SQL,#a3be8c
+Mobile,PostgreSQL,0.2627,databases & SQL,#a3be8c
+Mobile,TypeScript,0.2373,programming languages,#b48ead
+Mobile,AWS,0.2175,cloud & hosting,#ebcb8b
+Mobile,Docker,0.2175,containers & infrastructure,#81a1c1
+Mobile,Google Cloud,0.2062,cloud & hosting,#ebcb8b
+Mobile,Dart,0.2034,programming languages,#b48ead
+Mobile,Objective-C,0.2034,programming languages,#b48ead
+Mobile,MySQL,0.1695,databases & SQL,#a3be8c
+Mobile,Node.js,0.1667,back-end & runtimes,#bf616a
+Mobile,C++,0.1554,programming languages,#b48ead
+Mobile,React,0.1554,HTML/CSS & front-end frameworks,#8fbcbb
+Mobile,C,0.1384,programming languages,#b48ead
+Mobile,Cloudflare,0.1328,cloud & hosting,#ebcb8b
+Mobile,C#,0.1215,programming languages,#b48ead
+Mobile,Firestore,0.1158,databases & SQL,#a3be8c
+Mobile,Supabase,0.1158,databases & SQL,#a3be8c
+Mobile,Firebase RTDB,0.1073,databases & SQL,#a3be8c
+Mobile,Azure,0.0989,cloud & hosting,#ebcb8b
+Mobile,PowerShell,0.096,shells,#d08770
+Mobile,PHP,0.0904,programming languages,#b48ead
+Mobile,Rust,0.0847,programming languages,#b48ead
+Mobile,SQL Server,0.0847,databases & SQL,#a3be8c
+Mobile,Next.js,0.0819,HTML/CSS & front-end frameworks,#8fbcbb
+Mobile,Groovy,0.0791,programming languages,#b48ead
+Mobile,Go,0.0763,programming languages,#b48ead
+Mobile,MongoDB,0.0763,databases & SQL,#a3be8c
+Mobile,MariaDB,0.0678,databases & SQL,#a3be8c
+Mobile,Redis,0.0678,databases & SQL,#a3be8c
+Mobile,Ruby,0.065,programming languages,#b48ead
+Mobile,DigitalOcean,0.0621,cloud & hosting,#ebcb8b
+Mobile,Vercel,0.0621,cloud & hosting,#ebcb8b
+Mobile,BigQuery,0.0593,databases & SQL,#a3be8c
+Mobile,WordPress,0.0565,back-end & runtimes,#bf616a
+Mobile,jQuery,0.0537,HTML/CSS & front-end frameworks,#8fbcbb
+Mobile,FastAPI,0.0508,back-end & runtimes,#bf616a
+Mobile,Express,0.0452,back-end & runtimes,#bf616a
+Mobile,ASP.NET Core,0.0424,back-end & runtimes,#bf616a
+Mobile,Spring Boot,0.0424,back-end & runtimes,#bf616a
+Mobile,Kubernetes,0.0395,containers & infrastructure,#81a1c1
+Mobile,Lua,0.0395,programming languages,#b48ead
+Mobile,Terraform,0.0395,containers & infrastructure,#81a1c1
+Mobile,Bun,0.0367,back-end & runtimes,#bf616a
+Mobile,DynamoDB,0.0367,databases & SQL,#a3be8c
+Mobile,Elasticsearch,0.0367,databases & SQL,#a3be8c
+Mobile,GDScript,0.0367,programming languages,#b48ead
+Mobile,Netlify,0.0367,cloud & hosting,#ebcb8b
+Mobile,Angular,0.0339,HTML/CSS & front-end frameworks,#8fbcbb
+Mobile,Fly.io,0.0339,cloud & hosting,#ebcb8b
+Mobile,Rails,0.0339,back-end & runtimes,#bf616a
+Mobile,Vue.js,0.0339,HTML/CSS & front-end frameworks,#8fbcbb
+Mobile,ASP.NET,0.0311,back-end & runtimes,#bf616a
+Mobile,Hetzner,0.0311,cloud & hosting,#ebcb8b
+Mobile,Oracle,0.0311,databases & SQL,#a3be8c
+Mobile,Podman,0.0311,containers & infrastructure,#81a1c1
+Embedded,C++,0.7364,programming languages,#b48ead
+Embedded,C,0.7255,programming languages,#b48ead
+Embedded,Python,0.7168,programming languages,#b48ead
+Embedded,Bash,0.6536,shells,#d08770
+Embedded,HTML/CSS,0.3333,HTML/CSS & front-end frameworks,#8fbcbb
+Embedded,JavaScript,0.3268,programming languages,#b48ead
+Embedded,Rust,0.3115,programming languages,#b48ead
+Embedded,SQLite,0.305,databases & SQL,#a3be8c
+Embedded,Assembly,0.2832,programming languages,#b48ead
+Embedded,Docker,0.281,containers & infrastructure,#81a1c1
+Embedded,SQL,0.268,databases & SQL,#a3be8c
+Embedded,PowerShell,0.22,shells,#d08770
+Embedded,PostgreSQL,0.2048,databases & SQL,#a3be8c
+Embedded,C#,0.1961,programming languages,#b48ead
+Embedded,TypeScript,0.1678,programming languages,#b48ead
+Embedded,Java,0.1547,programming languages,#b48ead
+Embedded,MySQL,0.1525,databases & SQL,#a3be8c
+Embedded,Lua,0.1351,programming languages,#b48ead
+Embedded,Node.js,0.1329,back-end & runtimes,#bf616a
+Embedded,AWS,0.1307,cloud & hosting,#ebcb8b
+Embedded,Go,0.1176,programming languages,#b48ead
+Embedded,MariaDB,0.1111,databases & SQL,#a3be8c
+Embedded,React,0.1089,HTML/CSS & front-end frameworks,#8fbcbb
+Embedded,Podman,0.1002,containers & infrastructure,#81a1c1
+Embedded,MATLAB,0.0915,programming languages,#b48ead
+Embedded,Azure,0.0784,cloud & hosting,#ebcb8b
+Embedded,Google Cloud,0.0784,cloud & hosting,#ebcb8b
+Embedded,PHP,0.0763,programming languages,#b48ead
+Embedded,Ansible,0.0675,containers & infrastructure,#81a1c1
+Embedded,Flask,0.0654,back-end & runtimes,#bf616a
+Embedded,Kotlin,0.061,programming languages,#b48ead
+Embedded,Cloudflare,0.0588,cloud & hosting,#ebcb8b
+Embedded,FastAPI,0.0566,back-end & runtimes,#bf616a
+Embedded,Kubernetes,0.0566,containers & infrastructure,#81a1c1
+Embedded,Redis,0.0566,databases & SQL,#a3be8c
+Embedded,SQL Server,0.0566,databases & SQL,#a3be8c
+Embedded,MongoDB,0.0545,databases & SQL,#a3be8c
+Embedded,Vue.js,0.0501,HTML/CSS & front-end frameworks,#8fbcbb
+Embedded,Zig,0.0501,programming languages,#b48ead
+Embedded,Perl,0.0479,programming languages,#b48ead
+Embedded,Express,0.0458,back-end & runtimes,#bf616a
+Embedded,Hetzner,0.0436,cloud & hosting,#ebcb8b
+Embedded,MicroPython,0.0436,programming languages,#b48ead
+Embedded,WordPress,0.0436,back-end & runtimes,#bf616a
+Embedded,Groovy,0.0414,programming languages,#b48ead
+Embedded,Django,0.0392,back-end & runtimes,#bf616a
+Embedded,jQuery,0.0392,HTML/CSS & front-end frameworks,#8fbcbb
+Embedded,Axum,0.037,back-end & runtimes,#bf616a
+Embedded,Elasticsearch,0.037,databases & SQL,#a3be8c
+Embedded,Next.js,0.0327,HTML/CSS & front-end frameworks,#8fbcbb
+Embedded,Astro,0.0305,HTML/CSS & front-end frameworks,#8fbcbb
+Embedded,DigitalOcean,0.0305,cloud & hosting,#ebcb8b
+Embedded,GDScript,0.0305,programming languages,#b48ead
+Embedded,Svelte,0.0305,HTML/CSS & front-end frameworks,#8fbcbb
+Game,C++,0.5902,programming languages,#b48ead
+Game,C#,0.4829,programming languages,#b48ead
+Game,Python,0.4683,programming languages,#b48ead
+Game,C,0.3854,programming languages,#b48ead
+Game,HTML/CSS,0.3854,HTML/CSS & front-end frameworks,#8fbcbb
+Game,JavaScript,0.3805,programming languages,#b48ead
+Game,Bash,0.3659,shells,#d08770
+Game,TypeScript,0.2341,programming languages,#b48ead
+Game,Lua,0.2098,programming languages,#b48ead
+Game,PowerShell,0.2049,shells,#d08770
+Game,SQL,0.2,databases & SQL,#a3be8c
+Game,GDScript,0.1659,programming languages,#b48ead
+Game,Node.js,0.161,back-end & runtimes,#bf616a
+Game,Rust,0.1561,programming languages,#b48ead
+Game,SQLite,0.1561,databases & SQL,#a3be8c
+Game,Docker,0.1366,containers & infrastructure,#81a1c1
+Game,Java,0.1317,programming languages,#b48ead
+Game,Assembly,0.1171,programming languages,#b48ead
+Game,PostgreSQL,0.1171,databases & SQL,#a3be8c
+Game,MySQL,0.1073,databases & SQL,#a3be8c
+Game,AWS,0.0927,cloud & hosting,#ebcb8b
+Game,React,0.0927,HTML/CSS & front-end frameworks,#8fbcbb
+Game,Go,0.0829,programming languages,#b48ead
+Game,Cloudflare,0.078,cloud & hosting,#ebcb8b
+Game,PHP,0.0732,programming languages,#b48ead
+Game,Objective-C,0.0683,programming languages,#b48ead
+Game,Swift,0.0634,programming languages,#b48ead
+Game,Google Cloud,0.0585,cloud & hosting,#ebcb8b
+Game,Kotlin,0.0585,programming languages,#b48ead
+Game,Redis,0.0537,databases & SQL,#a3be8c
+Game,jQuery,0.0537,HTML/CSS & front-end frameworks,#8fbcbb
+Game,MongoDB,0.0488,databases & SQL,#a3be8c
+Game,Ruby,0.0439,programming languages,#b48ead
+Game,Vue.js,0.0439,HTML/CSS & front-end frameworks,#8fbcbb
+Game,ASP.NET Core,0.039,back-end & runtimes,#bf616a
+Game,Zig,0.039,programming languages,#b48ead
+Game,Ansible,0.0341,containers & infrastructure,#81a1c1
+Game,Azure,0.0341,cloud & hosting,#ebcb8b
+Game,Supabase,0.0341,databases & SQL,#a3be8c

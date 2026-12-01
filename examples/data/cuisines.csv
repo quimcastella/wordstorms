@@ -1,0 +1,481 @@
+cloud,word,weight,category,color
+Latin American,chili,0.6671,spices & chilies,#b3361b
+Latin American,onion,0.6534,vegetables,#6e2d5e
+Latin American,garlic,0.6006,vegetables,#6e2d5e
+Latin American,tomato,0.5413,vegetables,#6e2d5e
+Latin American,corn,0.2976,"grains, nuts, dairy & eggs",#8f6a00
+Latin American,cumin,0.2856,spices & chilies,#b3361b
+Latin American,vegetable oil,0.2509,"sauces, oils & drink",#5e3a1c
+Latin American,cilantro,0.2482,herbs,#3f6e2a
+Latin American,wheat,0.2263,"grains, nuts, dairy & eggs",#8f6a00
+Latin American,bell pepper,0.2071,vegetables,#6e2d5e
+Latin American,black pepper,0.1975,spices & chilies,#b3361b
+Latin American,olive oil,0.1906,"sauces, oils & drink",#5e3a1c
+Latin American,cheese,0.1862,"grains, nuts, dairy & eggs",#8f6a00
+Latin American,oregano,0.1814,herbs,#3f6e2a
+Latin American,cream,0.18,"grains, nuts, dairy & eggs",#8f6a00
+Latin American,egg,0.1779,"grains, nuts, dairy & eggs",#8f6a00
+Latin American,cheddar,0.1697,"grains, nuts, dairy & eggs",#8f6a00
+Latin American,beef,0.1628,meat & seafood,#2a5a6e
+Latin American,chicken,0.144,meat & seafood,#2a5a6e
+Latin American,butter,0.1426,"grains, nuts, dairy & eggs",#8f6a00
+Latin American,lime juice,0.1409,fruit,#b25a00
+Latin American,vinegar,0.1361,"sauces, oils & drink",#5e3a1c
+Latin American,scallion,0.132,vegetables,#6e2d5e
+Latin American,green bell pepper,0.1145,vegetables,#6e2d5e
+Latin American,milk,0.1145,"grains, nuts, dairy & eggs",#8f6a00
+Latin American,avocado,0.0987,fruit,#b25a00
+Latin American,bean,0.0987,vegetables,#6e2d5e
+Latin American,olive,0.0888,fruit,#b25a00
+Latin American,chicken broth,0.0888,meat & seafood,#2a5a6e
+Latin American,lime,0.0771,fruit,#b25a00
+Latin American,black bean,0.074,vegetables,#6e2d5e
+Latin American,rice,0.0737,"grains, nuts, dairy & eggs",#8f6a00
+Latin American,cinnamon,0.0624,spices & chilies,#b3361b
+Latin American,lard,0.0597,"grains, nuts, dairy & eggs",#8f6a00
+Latin American,molasses,0.0597,"sauces, oils & drink",#5e3a1c
+Latin American,lettuce,0.0593,vegetables,#6e2d5e
+Latin American,parsley,0.0497,herbs,#3f6e2a
+Latin American,pork,0.049,meat & seafood,#2a5a6e
+Latin American,lemon juice,0.0487,fruit,#b25a00
+Latin American,potato,0.0456,vegetables,#6e2d5e
+Latin American,bread,0.0453,"grains, nuts, dairy & eggs",#8f6a00
+Latin American,celery,0.0405,vegetables,#6e2d5e
+Latin American,vanilla,0.0394,spices & chilies,#b3361b
+Latin American,cream cheese,0.0381,"grains, nuts, dairy & eggs",#8f6a00
+Latin American,mushroom,0.037,vegetables,#6e2d5e
+Latin American,carrot,0.0357,vegetables,#6e2d5e
+Latin American,kidney bean,0.0343,vegetables,#6e2d5e
+Latin American,mustard,0.0336,"sauces, oils & drink",#5e3a1c
+Latin American,tabasco pepper,0.0329,spices & chilies,#b3361b
+Latin American,bacon,0.0309,meat & seafood,#2a5a6e
+Latin American,shrimp,0.0305,meat & seafood,#2a5a6e
+Latin American,coriander,0.0285,spices & chilies,#b3361b
+Latin American,turkey,0.0281,meat & seafood,#2a5a6e
+Latin American,orange juice,0.0281,fruit,#b25a00
+Latin American,basil,0.0281,herbs,#3f6e2a
+Latin American,pork sausage,0.0274,meat & seafood,#2a5a6e
+Latin American,cocoa,0.0271,"sauces, oils & drink",#5e3a1c
+Latin American,bay,0.0271,herbs,#3f6e2a
+Latin American,tamarind,0.0257,spices & chilies,#b3361b
+Latin American,macaroni,0.0257,"grains, nuts, dairy & eggs",#8f6a00
+Latin American,thyme,0.0247,herbs,#3f6e2a
+Latin American,red wine,0.0233,"sauces, oils & drink",#5e3a1c
+Latin American,fish,0.0226,meat & seafood,#2a5a6e
+Latin American,honey,0.0219,"grains, nuts, dairy & eggs",#8f6a00
+Latin American,tequila,0.0219,"sauces, oils & drink",#5e3a1c
+Latin American,yeast,0.0216,herbs,#3f6e2a
+Latin American,orange,0.0209,fruit,#b25a00
+Latin American,meat,0.0206,meat & seafood,#2a5a6e
+Latin American,coconut,0.0202,"grains, nuts, dairy & eggs",#8f6a00
+Latin American,white wine,0.0199,"sauces, oils & drink",#5e3a1c
+Latin American,almond,0.0195,"grains, nuts, dairy & eggs",#8f6a00
+Latin American,zucchini,0.0192,vegetables,#6e2d5e
+Latin American,soy sauce,0.0182,"sauces, oils & drink",#5e3a1c
+Latin American,lemon,0.0178,fruit,#b25a00
+Latin American,ginger,0.0178,spices & chilies,#b3361b
+Latin American,mozzarella,0.0175,"grains, nuts, dairy & eggs",#8f6a00
+Latin American,raisin,0.0171,fruit,#b25a00
+Latin American,corn grit,0.0171,"grains, nuts, dairy & eggs",#8f6a00
+Latin American,cider,0.0171,"sauces, oils & drink",#5e3a1c
+Latin American,pineapple,0.0171,fruit,#b25a00
+Southern European,olive oil,0.6249,"sauces, oils & drink",#5e3a1c
+Southern European,garlic,0.5218,vegetables,#6e2d5e
+Southern European,tomato,0.3811,vegetables,#6e2d5e
+Southern European,onion,0.3471,vegetables,#6e2d5e
+Southern European,egg,0.2624,"grains, nuts, dairy & eggs",#8f6a00
+Southern European,basil,0.2533,herbs,#3f6e2a
+Southern European,black pepper,0.2486,spices & chilies,#b3361b
+Southern European,wheat,0.2457,"grains, nuts, dairy & eggs",#8f6a00
+Southern European,parsley,0.2452,herbs,#3f6e2a
+Southern European,butter,0.244,"grains, nuts, dairy & eggs",#8f6a00
+Southern European,parmesan,0.2409,"grains, nuts, dairy & eggs",#8f6a00
+Southern European,macaroni,0.234,"grains, nuts, dairy & eggs",#8f6a00
+Southern European,bell pepper,0.1763,vegetables,#6e2d5e
+Southern European,cheese,0.156,"grains, nuts, dairy & eggs",#8f6a00
+Southern European,oregano,0.1538,herbs,#3f6e2a
+Southern European,milk,0.1256,"grains, nuts, dairy & eggs",#8f6a00
+Southern European,cream,0.1251,"grains, nuts, dairy & eggs",#8f6a00
+Southern European,bread,0.1194,"grains, nuts, dairy & eggs",#8f6a00
+Southern European,white wine,0.1163,"sauces, oils & drink",#5e3a1c
+Southern European,lemon juice,0.1057,fruit,#b25a00
+Southern European,chicken broth,0.105,meat & seafood,#2a5a6e
+Southern European,mozzarella,0.1002,"grains, nuts, dairy & eggs",#8f6a00
+Southern European,vinegar,0.0998,"sauces, oils & drink",#5e3a1c
+Southern European,thyme,0.0904,herbs,#3f6e2a
+Southern European,rosemary,0.089,herbs,#3f6e2a
+Southern European,olive,0.0861,fruit,#b25a00
+Southern European,lemon,0.0823,fruit,#b25a00
+Southern European,chicken,0.0811,meat & seafood,#2a5a6e
+Southern European,chili,0.0782,spices & chilies,#b3361b
+Southern European,mushroom,0.0766,vegetables,#6e2d5e
+Southern European,beef,0.0761,meat & seafood,#2a5a6e
+Southern European,vegetable oil,0.0754,"sauces, oils & drink",#5e3a1c
+Southern European,fennel,0.0701,herbs,#3f6e2a
+Southern European,red wine,0.0663,"sauces, oils & drink",#5e3a1c
+Southern European,vanilla,0.0644,spices & chilies,#b3361b
+Southern European,pork sausage,0.0644,meat & seafood,#2a5a6e
+Southern European,fish,0.061,meat & seafood,#2a5a6e
+Southern European,carrot,0.0557,vegetables,#6e2d5e
+Southern European,celery,0.0543,vegetables,#6e2d5e
+Southern European,rice,0.0541,"grains, nuts, dairy & eggs",#8f6a00
+Southern European,yeast,0.0538,herbs,#3f6e2a
+Southern European,potato,0.0505,vegetables,#6e2d5e
+Southern European,almond,0.0502,"grains, nuts, dairy & eggs",#8f6a00
+Southern European,ham,0.0459,meat & seafood,#2a5a6e
+Southern European,bay,0.045,herbs,#3f6e2a
+Southern European,corn,0.0423,"grains, nuts, dairy & eggs",#8f6a00
+Southern European,bean,0.0414,vegetables,#6e2d5e
+Southern European,green bell pepper,0.0411,vegetables,#6e2d5e
+Southern European,cinnamon,0.0409,spices & chilies,#b3361b
+Southern European,grape juice,0.0388,fruit,#b25a00
+Southern European,feta,0.0388,"grains, nuts, dairy & eggs",#8f6a00
+Southern European,zucchini,0.0383,vegetables,#6e2d5e
+Southern European,scallion,0.0371,vegetables,#6e2d5e
+Southern European,shrimp,0.0347,meat & seafood,#2a5a6e
+Southern European,romano,0.0342,"grains, nuts, dairy & eggs",#8f6a00
+Southern European,shallot,0.0335,vegetables,#6e2d5e
+Southern European,orange,0.0333,fruit,#b25a00
+Southern European,cocoa,0.0333,"sauces, oils & drink",#5e3a1c
+Southern European,milk fat,0.0321,"grains, nuts, dairy & eggs",#8f6a00
+Southern European,honey,0.0321,"grains, nuts, dairy & eggs",#8f6a00
+Southern European,wine,0.0304,"sauces, oils & drink",#5e3a1c
+Southern European,mint,0.0299,herbs,#3f6e2a
+Southern European,bacon,0.0299,meat & seafood,#2a5a6e
+Southern European,nutmeg,0.0299,spices & chilies,#b3361b
+Southern European,cured pork,0.0297,meat & seafood,#2a5a6e
+Southern European,sage,0.0292,herbs,#3f6e2a
+Southern European,pork,0.028,meat & seafood,#2a5a6e
+Southern European,artichoke,0.027,vegetables,#6e2d5e
+Southern European,lemon peel,0.0256,herbs,#3f6e2a
+Southern European,pea,0.0249,vegetables,#6e2d5e
+Southern European,cumin,0.0242,spices & chilies,#b3361b
+Southern European,molasses,0.0227,"sauces, oils & drink",#5e3a1c
+Southern European,sherry,0.0218,"sauces, oils & drink",#5e3a1c
+Southern European,cucumber,0.0218,vegetables,#6e2d5e
+Southern European,clam,0.0211,meat & seafood,#2a5a6e
+Southern European,walnut,0.0196,"grains, nuts, dairy & eggs",#8f6a00
+Southern European,lamb,0.0187,meat & seafood,#2a5a6e
+Southern European,broccoli,0.0187,vegetables,#6e2d5e
+Southern European,lard,0.0182,"grains, nuts, dairy & eggs",#8f6a00
+Southern European,mustard,0.0177,"sauces, oils & drink",#5e3a1c
+Middle Eastern,wheat,0.4217,"grains, nuts, dairy & eggs",#8f6a00
+Middle Eastern,olive oil,0.4062,"sauces, oils & drink",#5e3a1c
+Middle Eastern,egg,0.3705,"grains, nuts, dairy & eggs",#8f6a00
+Middle Eastern,onion,0.3426,vegetables,#6e2d5e
+Middle Eastern,garlic,0.3287,vegetables,#6e2d5e
+Middle Eastern,butter,0.2558,"grains, nuts, dairy & eggs",#8f6a00
+Middle Eastern,lemon juice,0.2481,fruit,#b25a00
+Middle Eastern,black pepper,0.2248,spices & chilies,#b3361b
+Middle Eastern,parsley,0.2078,herbs,#3f6e2a
+Middle Eastern,vegetable oil,0.2047,"sauces, oils & drink",#5e3a1c
+Middle Eastern,cinnamon,0.1922,spices & chilies,#b3361b
+Middle Eastern,cumin,0.1783,spices & chilies,#b3361b
+Middle Eastern,tomato,0.1705,vegetables,#6e2d5e
+Middle Eastern,lemon,0.1364,fruit,#b25a00
+Middle Eastern,mint,0.1132,herbs,#3f6e2a
+Middle Eastern,chili,0.1132,spices & chilies,#b3361b
+Middle Eastern,bread,0.1085,"grains, nuts, dairy & eggs",#8f6a00
+Middle Eastern,bell pepper,0.1054,vegetables,#6e2d5e
+Middle Eastern,cilantro,0.1008,herbs,#3f6e2a
+Middle Eastern,chicken,0.0992,meat & seafood,#2a5a6e
+Middle Eastern,carrot,0.0977,vegetables,#6e2d5e
+Middle Eastern,coriander,0.0899,spices & chilies,#b3361b
+Middle Eastern,scallion,0.0884,vegetables,#6e2d5e
+Middle Eastern,chicken broth,0.0884,meat & seafood,#2a5a6e
+Middle Eastern,yogurt,0.0884,"grains, nuts, dairy & eggs",#8f6a00
+Middle Eastern,almond,0.0806,"grains, nuts, dairy & eggs",#8f6a00
+Middle Eastern,walnut,0.0791,"grains, nuts, dairy & eggs",#8f6a00
+Middle Eastern,potato,0.0744,vegetables,#6e2d5e
+Middle Eastern,beef,0.0744,meat & seafood,#2a5a6e
+Middle Eastern,lamb,0.0744,meat & seafood,#2a5a6e
+Middle Eastern,vanilla,0.0698,spices & chilies,#b3361b
+Middle Eastern,cream,0.0682,"grains, nuts, dairy & eggs",#8f6a00
+Middle Eastern,milk,0.0667,"grains, nuts, dairy & eggs",#8f6a00
+Middle Eastern,honey,0.0667,"grains, nuts, dairy & eggs",#8f6a00
+Middle Eastern,vinegar,0.0651,"sauces, oils & drink",#5e3a1c
+Middle Eastern,raisin,0.062,fruit,#b25a00
+Middle Eastern,dill,0.0605,herbs,#3f6e2a
+Middle Eastern,ginger,0.0574,spices & chilies,#b3361b
+Middle Eastern,orange,0.0558,fruit,#b25a00
+Middle Eastern,orange juice,0.0543,fruit,#b25a00
+Middle Eastern,thyme,0.0543,herbs,#3f6e2a
+Middle Eastern,molasses,0.0543,"sauces, oils & drink",#5e3a1c
+Middle Eastern,turmeric,0.0543,spices & chilies,#b3361b
+Middle Eastern,chickpea,0.0543,vegetables,#6e2d5e
+Middle Eastern,cucumber,0.0512,vegetables,#6e2d5e
+Middle Eastern,apple,0.0481,fruit,#b25a00
+Middle Eastern,starch,0.0481,"sauces, oils & drink",#5e3a1c
+Middle Eastern,zucchini,0.0465,vegetables,#6e2d5e
+Middle Eastern,apricot,0.0465,fruit,#b25a00
+Middle Eastern,red wine,0.0465,"sauces, oils & drink",#5e3a1c
+Middle Eastern,rice,0.0419,"grains, nuts, dairy & eggs",#8f6a00
+Middle Eastern,lemon peel,0.0403,herbs,#3f6e2a
+Middle Eastern,cardamom,0.0403,spices & chilies,#b3361b
+Middle Eastern,sesame seed,0.0403,"grains, nuts, dairy & eggs",#8f6a00
+Middle Eastern,roasted sesame,0.0403,"grains, nuts, dairy & eggs",#8f6a00
+Middle Eastern,olive,0.0388,fruit,#b25a00
+Middle Eastern,celery,0.0388,vegetables,#6e2d5e
+Middle Eastern,cocoa,0.0357,"sauces, oils & drink",#5e3a1c
+Middle Eastern,bay,0.0341,herbs,#3f6e2a
+Middle Eastern,leek,0.0326,vegetables,#6e2d5e
+Middle Eastern,yeast,0.0326,herbs,#3f6e2a
+Middle Eastern,pistachio,0.0326,"grains, nuts, dairy & eggs",#8f6a00
+Middle Eastern,fish,0.031,meat & seafood,#2a5a6e
+Middle Eastern,white wine,0.031,"sauces, oils & drink",#5e3a1c
+Middle Eastern,date,0.0295,fruit,#b25a00
+Middle Eastern,oregano,0.0295,herbs,#3f6e2a
+Middle Eastern,rose,0.0279,herbs,#3f6e2a
+Middle Eastern,strawberry,0.0264,fruit,#b25a00
+Middle Eastern,rosemary,0.0264,herbs,#3f6e2a
+Middle Eastern,nutmeg,0.0264,spices & chilies,#b3361b
+Middle Eastern,lard,0.0248,"grains, nuts, dairy & eggs",#8f6a00
+Middle Eastern,lettuce,0.0248,vegetables,#6e2d5e
+Middle Eastern,saffron,0.0248,spices & chilies,#b3361b
+Middle Eastern,orange peel,0.0233,herbs,#3f6e2a
+Middle Eastern,sweet potato,0.0233,vegetables,#6e2d5e
+Middle Eastern,feta,0.0233,"grains, nuts, dairy & eggs",#8f6a00
+Middle Eastern,plum,0.0217,fruit,#b25a00
+Middle Eastern,fenugreek,0.0217,herbs,#3f6e2a
+Middle Eastern,basil,0.0217,herbs,#3f6e2a
+Middle Eastern,milk fat,0.0202,"grains, nuts, dairy & eggs",#8f6a00
+South Asian,cumin,0.6039,spices & chilies,#b3361b
+South Asian,turmeric,0.5137,spices & chilies,#b3361b
+South Asian,onion,0.5089,vegetables,#6e2d5e
+South Asian,chili,0.4831,spices & chilies,#b3361b
+South Asian,garlic,0.475,vegetables,#6e2d5e
+South Asian,coriander,0.4734,spices & chilies,#b3361b
+South Asian,vegetable oil,0.4267,"sauces, oils & drink",#5e3a1c
+South Asian,ginger,0.4251,spices & chilies,#b3361b
+South Asian,cilantro,0.2899,herbs,#3f6e2a
+South Asian,tomato,0.2834,vegetables,#6e2d5e
+South Asian,fenugreek,0.2786,herbs,#3f6e2a
+South Asian,yogurt,0.2383,"grains, nuts, dairy & eggs",#8f6a00
+South Asian,butter,0.2126,"grains, nuts, dairy & eggs",#8f6a00
+South Asian,chicken,0.211,meat & seafood,#2a5a6e
+South Asian,black pepper,0.1965,spices & chilies,#b3361b
+South Asian,cinnamon,0.1723,spices & chilies,#b3361b
+South Asian,bell pepper,0.1707,vegetables,#6e2d5e
+South Asian,rice,0.1626,"grains, nuts, dairy & eggs",#8f6a00
+South Asian,cardamom,0.1546,spices & chilies,#b3361b
+South Asian,lemon juice,0.1514,fruit,#b25a00
+South Asian,olive oil,0.1498,"sauces, oils & drink",#5e3a1c
+South Asian,coconut,0.1369,"grains, nuts, dairy & eggs",#8f6a00
+South Asian,wheat,0.1208,"grains, nuts, dairy & eggs",#8f6a00
+South Asian,potato,0.1192,vegetables,#6e2d5e
+South Asian,milk,0.0982,"grains, nuts, dairy & eggs",#8f6a00
+South Asian,cream,0.095,"grains, nuts, dairy & eggs",#8f6a00
+South Asian,mustard,0.095,"sauces, oils & drink",#5e3a1c
+South Asian,carrot,0.0918,vegetables,#6e2d5e
+South Asian,vinegar,0.0886,"sauces, oils & drink",#5e3a1c
+South Asian,mango,0.0805,fruit,#b25a00
+South Asian,pea,0.0789,vegetables,#6e2d5e
+South Asian,egg,0.0789,"grains, nuts, dairy & eggs",#8f6a00
+South Asian,mint,0.0757,herbs,#3f6e2a
+South Asian,chicken broth,0.0725,meat & seafood,#2a5a6e
+South Asian,bay,0.066,herbs,#3f6e2a
+South Asian,scallion,0.0596,vegetables,#6e2d5e
+South Asian,raisin,0.0564,fruit,#b25a00
+South Asian,lime juice,0.0531,fruit,#b25a00
+South Asian,lentil,0.0515,"grains, nuts, dairy & eggs",#8f6a00
+South Asian,tamarind,0.0515,spices & chilies,#b3361b
+South Asian,cashew,0.0483,"grains, nuts, dairy & eggs",#8f6a00
+South Asian,molasses,0.0483,"sauces, oils & drink",#5e3a1c
+South Asian,lime,0.0467,fruit,#b25a00
+South Asian,chickpea,0.0451,vegetables,#6e2d5e
+South Asian,cauliflower,0.0435,vegetables,#6e2d5e
+South Asian,almond,0.0419,"grains, nuts, dairy & eggs",#8f6a00
+South Asian,black mustard seed oil,0.0403,"sauces, oils & drink",#5e3a1c
+South Asian,cucumber,0.0403,vegetables,#6e2d5e
+South Asian,shrimp,0.0386,meat & seafood,#2a5a6e
+South Asian,lamb,0.0354,meat & seafood,#2a5a6e
+South Asian,corn,0.0354,"grains, nuts, dairy & eggs",#8f6a00
+South Asian,celery,0.0338,vegetables,#6e2d5e
+South Asian,parsley,0.0322,herbs,#3f6e2a
+South Asian,apple,0.0322,fruit,#b25a00
+South Asian,lemon,0.0306,fruit,#b25a00
+South Asian,nutmeg,0.0306,spices & chilies,#b3361b
+South Asian,beef,0.029,meat & seafood,#2a5a6e
+South Asian,saffron,0.0274,spices & chilies,#b3361b
+South Asian,fennel,0.0274,herbs,#3f6e2a
+South Asian,vanilla,0.0242,spices & chilies,#b3361b
+South Asian,bread,0.0242,"grains, nuts, dairy & eggs",#8f6a00
+South Asian,honey,0.0225,"grains, nuts, dairy & eggs",#8f6a00
+South Asian,bean,0.0225,vegetables,#6e2d5e
+South Asian,fish,0.0209,meat & seafood,#2a5a6e
+South Asian,zucchini,0.0209,vegetables,#6e2d5e
+South Asian,cider,0.0209,"sauces, oils & drink",#5e3a1c
+South Asian,green bell pepper,0.0209,vegetables,#6e2d5e
+South Asian,milk fat,0.0193,"grains, nuts, dairy & eggs",#8f6a00
+South Asian,white wine,0.0177,"sauces, oils & drink",#5e3a1c
+South Asian,shallot,0.0161,vegetables,#6e2d5e
+South Asian,yeast,0.0161,herbs,#3f6e2a
+South Asian,okra,0.0145,fruit,#b25a00
+South Asian,buttermilk,0.0145,"grains, nuts, dairy & eggs",#8f6a00
+South Asian,meat,0.0145,meat & seafood,#2a5a6e
+South Asian,lettuce,0.0145,vegetables,#6e2d5e
+South Asian,pistachio,0.0145,"grains, nuts, dairy & eggs",#8f6a00
+South Asian,salmon,0.0145,meat & seafood,#2a5a6e
+South Asian,soybean,0.0145,vegetables,#6e2d5e
+South Asian,whole grain wheat flour,0.0145,"grains, nuts, dairy & eggs",#8f6a00
+South Asian,peanut,0.0145,"grains, nuts, dairy & eggs",#8f6a00
+Southeast Asian,garlic,0.6214,vegetables,#6e2d5e
+Southeast Asian,fish,0.4945,meat & seafood,#2a5a6e
+Southeast Asian,chili,0.4179,spices & chilies,#b3361b
+Southeast Asian,vegetable oil,0.3939,"sauces, oils & drink",#5e3a1c
+Southeast Asian,cilantro,0.3567,herbs,#3f6e2a
+Southeast Asian,rice,0.3567,"grains, nuts, dairy & eggs",#8f6a00
+Southeast Asian,ginger,0.3348,spices & chilies,#b3361b
+Southeast Asian,soy sauce,0.3151,"sauces, oils & drink",#5e3a1c
+Southeast Asian,chicken,0.2976,meat & seafood,#2a5a6e
+Southeast Asian,lime juice,0.2888,fruit,#b25a00
+Southeast Asian,coconut,0.2823,"grains, nuts, dairy & eggs",#8f6a00
+Southeast Asian,scallion,0.2801,vegetables,#6e2d5e
+Southeast Asian,onion,0.2757,vegetables,#6e2d5e
+Southeast Asian,coriander,0.267,spices & chilies,#b3361b
+Southeast Asian,cumin,0.221,spices & chilies,#b3361b
+Southeast Asian,vinegar,0.2144,"sauces, oils & drink",#5e3a1c
+Southeast Asian,lemongrass,0.2101,herbs,#3f6e2a
+Southeast Asian,turmeric,0.1969,spices & chilies,#b3361b
+Southeast Asian,black pepper,0.1926,spices & chilies,#b3361b
+Southeast Asian,lime,0.1838,fruit,#b25a00
+Southeast Asian,shrimp,0.1772,meat & seafood,#2a5a6e
+Southeast Asian,basil,0.1641,herbs,#3f6e2a
+Southeast Asian,mint,0.1619,herbs,#3f6e2a
+Southeast Asian,chicken broth,0.1575,meat & seafood,#2a5a6e
+Southeast Asian,carrot,0.1532,vegetables,#6e2d5e
+Southeast Asian,fenugreek,0.1532,herbs,#3f6e2a
+Southeast Asian,bell pepper,0.1532,vegetables,#6e2d5e
+Southeast Asian,shallot,0.151,vegetables,#6e2d5e
+Southeast Asian,bean,0.1357,vegetables,#6e2d5e
+Southeast Asian,egg,0.1357,"grains, nuts, dairy & eggs",#8f6a00
+Southeast Asian,tomato,0.1182,vegetables,#6e2d5e
+Southeast Asian,beef,0.116,meat & seafood,#2a5a6e
+Southeast Asian,molasses,0.116,"sauces, oils & drink",#5e3a1c
+Southeast Asian,cucumber,0.1138,vegetables,#6e2d5e
+Southeast Asian,sesame oil,0.105,"sauces, oils & drink",#5e3a1c
+Southeast Asian,peanut,0.0919,"grains, nuts, dairy & eggs",#8f6a00
+Southeast Asian,wheat,0.0897,"grains, nuts, dairy & eggs",#8f6a00
+Southeast Asian,thai pepper,0.0875,spices & chilies,#b3361b
+Southeast Asian,pork,0.0853,meat & seafood,#2a5a6e
+Southeast Asian,peanut butter,0.081,"sauces, oils & drink",#5e3a1c
+Southeast Asian,olive oil,0.0788,"sauces, oils & drink",#5e3a1c
+Southeast Asian,roasted peanut,0.0788,"grains, nuts, dairy & eggs",#8f6a00
+Southeast Asian,lettuce,0.0722,vegetables,#6e2d5e
+Southeast Asian,butter,0.07,"grains, nuts, dairy & eggs",#8f6a00
+Southeast Asian,cabbage,0.0635,vegetables,#6e2d5e
+Southeast Asian,galanga,0.0613,spices & chilies,#b3361b
+Southeast Asian,mushroom,0.0569,vegetables,#6e2d5e
+Southeast Asian,soybean,0.0569,vegetables,#6e2d5e
+Southeast Asian,lemon juice,0.0569,fruit,#b25a00
+Southeast Asian,bread,0.0525,"grains, nuts, dairy & eggs",#8f6a00
+Southeast Asian,starch,0.0525,"sauces, oils & drink",#5e3a1c
+Southeast Asian,honey,0.0525,"grains, nuts, dairy & eggs",#8f6a00
+Southeast Asian,peanut oil,0.0503,"sauces, oils & drink",#5e3a1c
+Southeast Asian,tamarind,0.0481,spices & chilies,#b3361b
+Southeast Asian,corn,0.0481,"grains, nuts, dairy & eggs",#8f6a00
+Southeast Asian,pea,0.0438,vegetables,#6e2d5e
+Southeast Asian,milk,0.0438,"grains, nuts, dairy & eggs",#8f6a00
+Southeast Asian,wine,0.0438,"sauces, oils & drink",#5e3a1c
+Southeast Asian,oyster,0.0438,meat & seafood,#2a5a6e
+Southeast Asian,white wine,0.0394,"sauces, oils & drink",#5e3a1c
+Southeast Asian,lemon,0.0372,fruit,#b25a00
+Southeast Asian,mango,0.0372,fruit,#b25a00
+Southeast Asian,macaroni,0.0372,"grains, nuts, dairy & eggs",#8f6a00
+Southeast Asian,cream,0.035,"grains, nuts, dairy & eggs",#8f6a00
+Southeast Asian,star anise,0.035,spices & chilies,#b3361b
+Southeast Asian,shiitake,0.0306,vegetables,#6e2d5e
+Southeast Asian,root,0.0306,herbs,#3f6e2a
+Southeast Asian,cinnamon,0.0306,spices & chilies,#b3361b
+Southeast Asian,palm,0.0284,herbs,#3f6e2a
+Southeast Asian,radish,0.0263,vegetables,#6e2d5e
+Southeast Asian,bay,0.0263,herbs,#3f6e2a
+Southeast Asian,green bell pepper,0.0241,vegetables,#6e2d5e
+Southeast Asian,crab,0.0219,meat & seafood,#2a5a6e
+Southeast Asian,sesame seed,0.0219,"grains, nuts, dairy & eggs",#8f6a00
+Southeast Asian,tabasco pepper,0.0219,spices & chilies,#b3361b
+Southeast Asian,celery,0.0219,vegetables,#6e2d5e
+Southeast Asian,pineapple,0.0197,fruit,#b25a00
+Southeast Asian,celery oil,0.0197,"sauces, oils & drink",#5e3a1c
+Southeast Asian,yeast,0.0175,herbs,#3f6e2a
+Southeast Asian,banana,0.0175,fruit,#b25a00
+East Asian,soy sauce,0.5406,"sauces, oils & drink",#5e3a1c
+East Asian,garlic,0.5183,vegetables,#6e2d5e
+East Asian,scallion,0.4729,vegetables,#6e2d5e
+East Asian,chili,0.4013,spices & chilies,#b3361b
+East Asian,sesame oil,0.373,"sauces, oils & drink",#5e3a1c
+East Asian,rice,0.338,"grains, nuts, dairy & eggs",#8f6a00
+East Asian,ginger,0.3256,spices & chilies,#b3361b
+East Asian,black pepper,0.3029,spices & chilies,#b3361b
+East Asian,vegetable oil,0.3025,"sauces, oils & drink",#5e3a1c
+East Asian,soybean,0.2496,vegetables,#6e2d5e
+East Asian,onion,0.2349,vegetables,#6e2d5e
+East Asian,egg,0.2257,"grains, nuts, dairy & eggs",#8f6a00
+East Asian,vinegar,0.2162,"sauces, oils & drink",#5e3a1c
+East Asian,fish,0.2018,meat & seafood,#2a5a6e
+East Asian,roasted sesame,0.1959,"grains, nuts, dairy & eggs",#8f6a00
+East Asian,sake,0.1851,"sauces, oils & drink",#5e3a1c
+East Asian,beef,0.1827,meat & seafood,#2a5a6e
+East Asian,wheat,0.1756,"grains, nuts, dairy & eggs",#8f6a00
+East Asian,carrot,0.1461,vegetables,#6e2d5e
+East Asian,shrimp,0.1417,meat & seafood,#2a5a6e
+East Asian,starch,0.1377,"sauces, oils & drink",#5e3a1c
+East Asian,shiitake,0.1262,vegetables,#6e2d5e
+East Asian,radish,0.1214,vegetables,#6e2d5e
+East Asian,pork,0.0975,meat & seafood,#2a5a6e
+East Asian,cucumber,0.0959,vegetables,#6e2d5e
+East Asian,chicken,0.086,meat & seafood,#2a5a6e
+East Asian,bell pepper,0.0796,vegetables,#6e2d5e
+East Asian,sesame seed,0.0736,"grains, nuts, dairy & eggs",#8f6a00
+East Asian,kelp,0.0709,vegetables,#6e2d5e
+East Asian,seaweed,0.0689,meat & seafood,#2a5a6e
+East Asian,mushroom,0.0677,vegetables,#6e2d5e
+East Asian,chinese cabbage,0.0625,vegetables,#6e2d5e
+East Asian,wine,0.0597,"sauces, oils & drink",#5e3a1c
+East Asian,oyster,0.0577,meat & seafood,#2a5a6e
+East Asian,squid,0.0573,meat & seafood,#2a5a6e
+East Asian,beef broth,0.0553,meat & seafood,#2a5a6e
+East Asian,pumpkin,0.0553,vegetables,#6e2d5e
+East Asian,clam,0.0502,meat & seafood,#2a5a6e
+East Asian,cabbage,0.0434,vegetables,#6e2d5e
+East Asian,honey,0.0418,"grains, nuts, dairy & eggs",#8f6a00
+East Asian,enokidake,0.0406,vegetables,#6e2d5e
+East Asian,bean,0.0382,vegetables,#6e2d5e
+East Asian,chicken broth,0.0366,meat & seafood,#2a5a6e
+East Asian,tomato,0.0366,vegetables,#6e2d5e
+East Asian,corn,0.035,"grains, nuts, dairy & eggs",#8f6a00
+East Asian,pear,0.035,fruit,#b25a00
+East Asian,potato,0.035,vegetables,#6e2d5e
+East Asian,mustard,0.0318,"sauces, oils & drink",#5e3a1c
+East Asian,molasses,0.0311,"sauces, oils & drink",#5e3a1c
+East Asian,lettuce,0.0311,vegetables,#6e2d5e
+East Asian,butter,0.0267,"grains, nuts, dairy & eggs",#8f6a00
+East Asian,nira,0.0255,vegetables,#6e2d5e
+East Asian,pea,0.0251,vegetables,#6e2d5e
+East Asian,cilantro,0.0247,herbs,#3f6e2a
+East Asian,wasabi,0.0219,vegetables,#6e2d5e
+East Asian,peanut oil,0.0215,"sauces, oils & drink",#5e3a1c
+East Asian,sherry,0.0203,"sauces, oils & drink",#5e3a1c
+East Asian,milk,0.0203,"grains, nuts, dairy & eggs",#8f6a00
+East Asian,matsutake,0.0199,vegetables,#6e2d5e
+East Asian,lemon,0.0187,fruit,#b25a00
+East Asian,celery oil,0.0183,"sauces, oils & drink",#5e3a1c
+East Asian,peanut,0.0183,"grains, nuts, dairy & eggs",#8f6a00
+East Asian,katsuobushi,0.0183,meat & seafood,#2a5a6e
+East Asian,cinnamon,0.0171,spices & chilies,#b3361b
+East Asian,lemon juice,0.0171,fruit,#b25a00
+East Asian,parsley,0.0167,herbs,#3f6e2a
+East Asian,yeast,0.0163,herbs,#3f6e2a
+East Asian,barley,0.0159,"grains, nuts, dairy & eggs",#8f6a00
+East Asian,crab,0.0159,meat & seafood,#2a5a6e
+East Asian,tuna,0.0159,meat & seafood,#2a5a6e
+East Asian,mackerel,0.0159,meat & seafood,#2a5a6e
+East Asian,buckwheat,0.0155,"grains, nuts, dairy & eggs",#8f6a00
+East Asian,bread,0.0147,"grains, nuts, dairy & eggs",#8f6a00
+East Asian,meat,0.0147,meat & seafood,#2a5a6e
+East Asian,olive oil,0.0131,"sauces, oils & drink",#5e3a1c
+East Asian,mussel,0.0127,meat & seafood,#2a5a6e
+East Asian,octopus,0.0127,meat & seafood,#2a5a6e
+East Asian,red bean,0.0127,vegetables,#6e2d5e
+East Asian,celery,0.0123,vegetables,#6e2d5e
+East Asian,coriander,0.0119,spices & chilies,#b3361b

@@ -1,5 +1,6 @@
 // A storm as one finished picture: a title, every cloud in a grid with its name
-// and note, a legend for the colors, and a footnote, all in the clouds' font.
+// and note, a legend for the colors, a footnote and a signature, all in the
+// clouds' font.
 // The layout is worked out once (`layoutPoster`), then drawn as SVG or on a canvas.
 import { contrastRatio } from '../core/color.ts';
 import type { GlyphMeasurer } from '../core/glyph.ts';
@@ -19,8 +20,22 @@ export interface PosterOptions {
   subtitle?: string;
   /** Small print at the bottom, e.g. the data source; `\n` starts a new line. */
   footnote?: string;
-  /** Clouds per row (default: about as many rows as columns). */
+  /**
+   * `'tall'` (default) for phones held upright: about twice as many rows as
+   * columns, and big text. `'wide'` for screens and slides: about twice as many
+   * columns as rows, and text sized for a screen rather than a phone.
+   */
+  shape?: 'tall' | 'wide';
+  /** Clouds per row (default: from `shape`). */
   columns?: number;
+  /**
+   * Splits cloud names into a section and a name at this separator, like `' · '` for "Girls · 1910s".
+   * Each run of clouds in the same section starts a new row under the section's heading, and its
+   * clouds are labeled with the rest of their name ("1910s").
+   */
+  sections?: string;
+  /** Credit line at the bottom right; `''` leaves it off. Default: "Made with Word Storms · wordstorms.org". */
+  signature?: string;
   /** Background; `null` for transparent. Default: the storm's. */
   background?: string | null;
   /** Color of titles and cloud names (default: near-black or near-white, whichever reads on the background). */
@@ -33,14 +48,15 @@ export interface PosterOptions {
   legendTitle?: string;
   /** Cut clouds to the words, as `cropStorm` does (default: true). */
   crop?: boolean;
-  /** Size of cloud names in px; titles and small print scale with it (default: from the cloud width). */
+  /** Size of cloud names in px; titles and small print scale with it (default: a share of the poster's width, see `LABEL_SHARE`). */
   labelSize?: number;
 }
 
+/** `legend` on a legend entry's swatch and label: the color it explains, so a page can tell which entry was picked. */
 export type PosterItem =
-  | { type: 'text'; x: number; y: number; text: string; size: number; light: boolean; color: string; anchor: 'start' | 'middle' }
+  | { type: 'text'; x: number; y: number; text: string; size: number; light: boolean; color: string; anchor: 'start' | 'middle'; legend?: string }
   | { type: 'cloud'; x: number; y: number; cloud: Cloud }
-  | { type: 'swatch'; x: number; y: number; size: number; color: string };
+  | { type: 'swatch'; x: number; y: number; size: number; color: string; legend?: string };
 
 /** Where everything on a poster goes, in px; `y` of text is its baseline. */
 export interface Poster {
@@ -53,6 +69,16 @@ export interface Poster {
   items: PosterItem[];
 }
 
+// Text is sized by the whole poster's width, not one cloud's, because a poster is
+// shrunk to fit a screen. A tall poster is seen on a phone 360 px wide: at 1/26
+// of the width, cloud names are about 14 px and the footnote, the smallest text,
+// about 11 px. A wide one is seen 800 px wide or more (a laptop, a slide, a phone
+// on its side): at 1/50, names are 16 px and up.
+const LABEL_SHARE = { tall: 1 / 26, wide: 1 / 50 };
+const SIGNATURE = 'Made with Word Storms · wordstorms.org';
+const MARGIN = 1.5; // around the poster, in label sizes
+const GAP = 1.2; // between clouds, in label sizes
+
 const DARK_INK = '#1f2328';
 const LIGHT_INK = '#eef0f2';
 
@@ -63,47 +89,107 @@ export function layoutPoster(storm: Storm, measurer: GlyphMeasurer, opts: Poster
   const darkBg = background ? contrastRatio(background, LIGHT_INK) > contrastRatio(background, DARK_INK) : false;
   const ink = opts.ink ?? (darkBg ? LIGHT_INK : DARK_INK);
   const muted = opts.muted ?? (darkBg ? '#a3a9b1' : '#5d646d');
-  const L = opts.labelSize ?? Math.min(28, Math.max(12, Math.round(frame.width * 0.035)));
   const n = frame.clouds.length;
-  const columns = Math.max(1, Math.min(n, opts.columns ?? Math.ceil(Math.sqrt(n))));
-  const gap = 1.5 * L;
-  const margin = 2 * L;
+  const shape = opts.shape ?? 'tall';
+  if (shape !== 'tall' && shape !== 'wide') throw new Error(`shape should be 'tall' or 'wide', not ${JSON.stringify(shape)}.`);
+  const auto = shape === 'tall' ? Math.ceil(Math.sqrt(n / 2)) : Math.ceil(n / Math.max(1, Math.round(Math.sqrt(n / 2))));
+  const columns = Math.max(1, Math.min(n, opts.columns ?? auto));
+  const share = LABEL_SHARE[shape];
+  // The width is the clouds plus margins and gaps that grow with the label size,
+  // which is itself a share of the width: solve for both at once.
+  const spacing = 2 * MARGIN + (columns - 1) * GAP;
+  const L = opts.labelSize ?? Math.max(12, Math.round((share * columns * frame.width) / Math.max(0.5, 1 - share * spacing)));
+  const gap = GAP * L;
+  const margin = MARGIN * L;
   const contentWidth = columns * frame.width + (columns - 1) * gap;
   const width = Math.ceil(contentWidth + 2 * margin);
   const textWidth = (text: string, size: number, light: boolean) => (text ? measurer.measure(text, size, 0, light).width : 0);
   const items: PosterItem[] = [];
   let y = margin;
 
+  // Lines broken at `\n` and wherever the next word would run past `max`.
+  const wrap = (words: string[], size: number, light: boolean, max: number) => {
+    const out: string[] = [];
+    let line = '';
+    for (const word of words) {
+      const next = line ? `${line} ${word}` : word;
+      if (line && textWidth(next, size, light) > max) {
+        out.push(line);
+        line = word;
+      } else line = next;
+    }
+    return [...out, line];
+  };
   const lines = (text: string | undefined, size: number, light: boolean, color: string) => {
-    for (const line of (text ?? '').split('\n').filter((l) => l.trim() !== '')) {
-      y += size;
-      items.push({ type: 'text', x: margin, y, text: line, size, light, color, anchor: 'start' });
-      y += size * 0.35;
+    for (const para of (text ?? '').split('\n').filter((l) => l.trim() !== '')) {
+      const words = para.trim().split(/\s+/);
+      let broken = wrap(words, size, light, contentWidth);
+      // Balanced, so a last line isn't left with a word or two: the narrowest
+      // width that still needs no more lines.
+      let lo = 0;
+      let hi = contentWidth;
+      while (broken.length > 1 && hi - lo > 1) {
+        const mid = (lo + hi) / 2;
+        if (wrap(words, size, light, mid).length > broken.length) lo = mid;
+        else hi = mid;
+      }
+      if (broken.length > 1) broken = wrap(words, size, light, hi);
+      for (const line of broken) {
+        y += size;
+        items.push({ type: 'text', x: margin, y, text: line, size, light, color, anchor: 'start' });
+        y += size * 0.35;
+      }
     }
   };
   lines(opts.title, 2 * L, false, ink);
   lines(opts.subtitle, 0.95 * L, true, muted);
   if (opts.title || opts.subtitle) y += L;
 
-  const rows = Math.ceil(n / columns);
-  const noteSize = 0.85 * L;
-  for (let r = 0; r < rows; r++) {
-    const inRow = frame.clouds.slice(r * columns, (r + 1) * columns);
-    // A short last row is centered.
-    const x0 = margin + ((columns - inRow.length) * (frame.width + gap)) / 2;
-    inRow.forEach((cloud, i) => {
-      const x = x0 + i * (frame.width + gap);
-      const nameW = textWidth(cloud.name, L, false);
-      const noteW = cloud.note ? textWidth(cloud.note, noteSize, true) : 0;
-      const space = cloud.note ? 0.6 * L : 0;
-      let lx = x + (frame.width - (nameW + space + noteW)) / 2;
-      items.push({ type: 'text', x: lx, y: y + L, text: cloud.name, size: L, light: false, color: ink, anchor: 'start' });
-      lx += nameW + space;
-      if (cloud.note) items.push({ type: 'text', x: lx, y: y + L, text: cloud.note, size: noteSize, light: true, color: muted, anchor: 'start' });
-      items.push({ type: 'cloud', x, y: y + 1.6 * L, cloud });
-    });
-    y += 1.6 * L + frame.height + (r < rows - 1 ? gap : 0);
+  // Runs of clouds by section ('' for none), each cloud with the label it shows.
+  const sections: { title: string; clouds: { cloud: Cloud; label: string }[] }[] = [];
+  for (const cloud of frame.clouds) {
+    const at = opts.sections ? cloud.name.indexOf(opts.sections) : -1;
+    const title = at > 0 ? cloud.name.slice(0, at).trim() : '';
+    const label = at > 0 ? cloud.name.slice(at + opts.sections!.length).trim() : cloud.name;
+    const last = sections.at(-1);
+    if (last && last.title === title) last.clouds.push({ cloud, label });
+    else sections.push({ title, clouds: [{ cloud, label }] });
   }
+  // Cloud names (and notes) shrink together if the longest wouldn't fit over its cloud.
+  const labelWidth = ({ cloud: c, label }: { cloud: Cloud; label: string }) =>
+    textWidth(label, L, Boolean(opts.sections && label !== c.name)) + (c.note ? 0.6 * L + textWidth(c.note, 0.85 * L, true) : 0);
+  const fit = Math.min(1, ...sections.flatMap((sec) => sec.clouds.map((c) => (0.95 * frame.width) / Math.max(1, labelWidth(c)))));
+  const nameSize = L * fit;
+  const noteSize = 0.85 * nameSize;
+  sections.forEach((section, si) => {
+    if (si > 0) y += gap * 1.5;
+    if (section.title) {
+      const size = 1.35 * L;
+      y += size;
+      items.push({ type: 'text', x: margin, y, text: section.title, size, light: false, color: ink, anchor: 'start' });
+      y += 0.5 * L;
+    }
+    const rows = Math.ceil(section.clouds.length / columns);
+    for (let r = 0; r < rows; r++) {
+      const inRow = section.clouds.slice(r * columns, (r + 1) * columns);
+      // A short last row is centered.
+      const x0 = margin + ((columns - inRow.length) * (frame.width + gap)) / 2;
+      inRow.forEach(({ cloud, label }, i) => {
+        const x = x0 + i * (frame.width + gap);
+        const nameW = textWidth(label, nameSize, Boolean(section.title));
+        const noteW = cloud.note ? textWidth(cloud.note, noteSize, true) : 0;
+        const space = cloud.note ? 0.6 * nameSize : 0;
+        let lx = x + (frame.width - (nameW + space + noteW)) / 2;
+        // Under a section heading, names are lighter, so the heading leads.
+        const sub = Boolean(section.title);
+        items.push({ type: 'text', x: lx, y: y + L, text: label, size: nameSize, light: sub, color: sub ? muted : ink, anchor: 'start' });
+        lx += nameW + space;
+        if (cloud.note) items.push({ type: 'text', x: lx, y: y + L, text: cloud.note, size: noteSize, light: true, color: muted, anchor: 'start' });
+        items.push({ type: 'cloud', x, y: y + 1.6 * L, cloud });
+      });
+      y += 1.6 * L + frame.height + (r < rows - 1 ? gap : 0);
+    }
+  });
 
   const legend = opts.legend ?? storm.legend.length > 0;
   if (legend && storm.legend.length) {
@@ -121,8 +207,8 @@ export function layoutPoster(storm: Storm, measurer: GlyphMeasurer, opts: Poster
       pieces.push({
         width: swatch + 0.4 * L + w,
         draw: (x, b) => [
-          { type: 'swatch', x, y: b - swatch * 0.95, size: swatch, color: e.color },
-          { type: 'text', x: x + swatch + 0.4 * L, y: b, text: e.label, size, light: false, color: e.color, anchor: 'start' },
+          { type: 'swatch', x, y: b - swatch * 0.95, size: swatch, color: e.color, legend: e.color },
+          { type: 'text', x: x + swatch + 0.4 * L, y: b, text: e.label, size, light: false, color: e.color, anchor: 'start', legend: e.color },
         ],
       });
     }
@@ -152,7 +238,15 @@ export function layoutPoster(storm: Storm, measurer: GlyphMeasurer, opts: Poster
   }
   if (opts.footnote) {
     y += L;
-    lines(opts.footnote, 0.7 * L, true, muted);
+    lines(opts.footnote, 0.8 * L, true, muted);
+  }
+  const signature = opts.signature ?? SIGNATURE;
+  if (signature) {
+    const size = 0.8 * L;
+    // A line under the footnote, a little apart from it; `lines` already left 0.35 of a line.
+    y += opts.footnote ? size * 1.25 : L + size;
+    const x = margin + contentWidth - textWidth(signature, size, true);
+    items.push({ type: 'text', x: Math.max(margin, x), y, text: signature, size, light: true, color: muted, anchor: 'start' });
   }
   return { width, height: Math.ceil(y + margin), background, cloudWidth: frame.width, cloudHeight: frame.height, items };
 }
@@ -167,16 +261,17 @@ export interface PosterSvgOptions {
 export function posterToSvg(poster: Poster, opts: PosterSvgOptions = {}): string {
   const font = opts.font ?? { family: DEFAULT_FONT };
   const num = (v: number) => String(Math.round(v * 100) / 100);
+  const legend = (it: { legend?: string }) => (it.legend ? ` data-legend="${escapeXml(it.legend)}"` : '');
   const body = poster.items
     .map((it) => {
       if (it.type === 'swatch') {
-        return `<rect x="${num(it.x)}" y="${num(it.y)}" width="${num(it.size)}" height="${num(it.size)}" rx="${num(it.size / 5)}" fill="${it.color}"/>`;
+        return `<rect x="${num(it.x)}" y="${num(it.y)}" width="${num(it.size)}" height="${num(it.size)}" rx="${num(it.size / 5)}" fill="${it.color}"${legend(it)}/>`;
       }
       if (it.type === 'text') {
         const anchor = it.anchor === 'middle' ? ' text-anchor="middle"' : '';
         return (
           `<text x="${num(it.x)}" y="${num(it.y)}" font-size="${num(it.size)}" font-weight="${fontWeight(font, it.light)}" ` +
-          `fill="${it.color}"${anchor}>${escapeXml(it.text)}</text>`
+          `fill="${it.color}"${anchor}${legend(it)}>${escapeXml(it.text)}</text>`
         );
       }
       const svg = cloudToSvg(it.cloud, poster.cloudWidth, poster.cloudHeight, { font, background: null, standalone: false });

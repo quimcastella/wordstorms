@@ -2,17 +2,21 @@
 // for checking looks and seeds, plus comparison.png: three fairy-tale
 // collections as separate clouds above the same three in the storm. The
 // README's images in docs/images/ are copied from here. Also writes the site's
-// share card and icons to public/.
+// share card and icons to public/, and each example's gallery picture and share
+// card to public/gallery/.
 //
 //   npm run render-examples
 import { createCanvas, GlobalFonts, type SKRSContext2D } from '@napi-rs/canvas';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generateStorm, type Cloud, type Storm } from '../src/core/storm.ts';
 import { createCanvasMeasurer, fontWeight, type FontSpec } from '../src/measure/canvas.ts';
 import { drawCloud } from '../src/render/canvas.ts';
+import { cropStorm } from '../src/render/export.ts';
+import { drawPoster, layoutPoster, type PosterContext } from '../src/render/poster.ts';
 import { EXAMPLES, SEPARATE_LOOKS } from '../src/app/example-list.ts';
+import { exampleStormOptions, readExample } from './example-data.ts';
 import { FONT_LIST } from '../src/app/font-list.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -57,11 +61,14 @@ function drawStorm(storm: Storm, title: string, font: FontSpec): Buffer {
   return canvas.toBuffer('image/png');
 }
 
+/** Each example's storm, for the gallery below. */
+const storms = new Map<string, Storm>();
 for (const ex of EXAMPLES) {
-  const docs = ex.docs.map((name) => ({ name, text: readFileSync(join(inputRoot, ex.folder, `${name}.txt`), 'utf8') }));
+  const data = readExample(ex, inputRoot);
   const font = FONT_LIST.find((f) => f.id === ex.look.font)!.spec;
   const measurer = createCanvasMeasurer((w, h) => createCanvas(w, h), font);
-  const storm = generateStorm(docs, { ...ex.look.options, extraStopwords: ex.look.ignore }, measurer);
+  const storm = generateStorm(data.docs, exampleStormOptions(ex, data), measurer);
+  storms.set(ex.id, storm);
   const file = join(outDir, `${ex.id}.png`);
   writeFileSync(file, drawStorm(storm, ex.title, font));
   const shared = new Set(storm.clouds.flatMap((c) => c.words.filter((w) => w.cloudCount > 1).map((w) => w.text))).size;
@@ -107,7 +114,7 @@ function drawRows(rows: { title: string; clouds: Cloud[] }[], size: { width: num
 // size scale, all six documents in every run so each cloud gets the same words as in the storm).
 {
   const ex = EXAMPLES.find((e) => e.id === 'fairytales')!;
-  const docs = ex.docs.map((name) => ({ name, text: readFileSync(join(inputRoot, ex.folder, `${name}.txt`), 'utf8') }));
+  const { docs } = readExample(ex, inputRoot);
   const font = FONT_LIST.find((f) => f.id === ex.look.font)!.spec;
   const measurer = createCanvasMeasurer((w, h) => createCanvas(w, h), font);
   const base = { ...ex.look.options, extraStopwords: ex.look.ignore };
@@ -170,11 +177,8 @@ function drawRows(rows: { title: string; clouds: Cloud[] }[], size: { width: num
   }
 
   // 1200×630 share card: the name and pitch over three fairy-tale clouds from the storm.
-  const ex = EXAMPLES.find((e) => e.id === 'fairytales')!;
-  const docs = ex.docs.map((name) => ({ name, text: readFileSync(join(inputRoot, ex.folder, `${name}.txt`), 'utf8') }));
-  const font = FONT_LIST.find((f) => f.id === ex.look.font)!.spec;
-  const measurer = createCanvasMeasurer((w, h) => createCanvas(w, h), font);
-  const storm = generateStorm(docs, { ...ex.look.options, extraStopwords: ex.look.ignore }, measurer);
+  const storm = storms.get('fairytales')!;
+  const font = FONT_LIST.find((f) => f.id === 'fredoka')!.spec;
   const width = 1200;
   const height = 630;
   const canvas = createCanvas(width, height);
@@ -212,4 +216,56 @@ function drawRows(rows: { title: string; clouds: Cloud[] }[], size: { width: num
   });
   writeFileSync(join(publicDir, 'social-card.png'), canvas.toBuffer('image/png'));
   console.log(`icons, card   → ${publicDir}`);
+}
+
+// The gallery's pictures (the first two clouds side by side, 480×240 and 960×480) and each example page's
+// 1200×630 share card (a wide poster of the first three clouds), in public/gallery/.
+{
+  const galleryDir = join(here, '..', 'public', 'gallery');
+  mkdirSync(galleryDir, { recursive: true });
+  for (const ex of EXAMPLES) {
+    const storm = storms.get(ex.id)!;
+    const font = FONT_LIST.find((f) => f.id === ex.look.font)!.spec;
+    const frame = cropStorm(storm);
+
+    // Two clouds big enough to read on a card, rather than four too small to. Drawn at the sizes
+    // cards show them (480 wide, and 960 for sharp screens), since text shrunk by the browser from
+    // a bigger picture comes out jagged; the page picks one with srcset.
+    for (const W of [480, 960]) {
+      const H = W / 2;
+      const thumb = createCanvas(W, H);
+      const t = thumb.getContext('2d');
+      t.fillStyle = storm.background;
+      t.fillRect(0, 0, W, H);
+      const pad = W * 0.03;
+      const cell = { width: (W - 3 * pad) / 2, height: H - 2 * pad };
+      const scale = Math.min(cell.width / frame.width, cell.height / frame.height);
+      frame.clouds.slice(0, 2).forEach((cloud, i) => {
+        const x = pad + i * (cell.width + pad) + (cell.width - frame.width * scale) / 2;
+        const y = pad + (cell.height - frame.height * scale) / 2;
+        drawCloud(t, cloud, font, { x, y, scale });
+      });
+      writeFileSync(join(galleryDir, `${ex.id}${W === 480 ? '-480' : ''}.webp`), thumb.toBuffer('image/webp', 90));
+    }
+
+    const measurer = createCanvasMeasurer((w, h) => createCanvas(w, h), font);
+    const three = { ...storm, clouds: storm.clouds.slice(0, 3), legend: [] };
+    const poster = layoutPoster(three, measurer, {
+      font,
+      shape: 'wide',
+      columns: 3,
+      title: ex.poster?.title ?? ex.title,
+      signature: 'wordstorms.org',
+    });
+    const fit = Math.min(1200 / poster.width, 630 / poster.height);
+    const drawn = createCanvas(Math.round(poster.width * fit), Math.round(poster.height * fit));
+    drawPoster(drawn.getContext('2d') as unknown as PosterContext, poster, font, { scale: fit });
+    const card = createCanvas(1200, 630);
+    const c = card.getContext('2d');
+    c.fillStyle = storm.background;
+    c.fillRect(0, 0, 1200, 630);
+    c.drawImage(drawn, Math.round((1200 - drawn.width) / 2), Math.round((630 - drawn.height) / 2));
+    writeFileSync(join(galleryDir, `${ex.id}-card.jpg`), card.toBuffer('image/jpeg', 88));
+  }
+  console.log(`gallery      → ${galleryDir}`);
 }

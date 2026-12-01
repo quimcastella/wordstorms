@@ -4,8 +4,11 @@ import antonLatin from '@fontsource/anton/files/anton-latin-400-normal.woff2?url
 import antonLatinExt from '@fontsource/anton/files/anton-latin-ext-400-normal.woff2?url';
 import bricolageLatin from '@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-700-normal.woff2?url';
 import bricolageLatinExt from '@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-ext-700-normal.woff2?url';
-import frauncesLatin from '@fontsource/fraunces/files/fraunces-latin-600-normal.woff2?url';
-import frauncesLatinExt from '@fontsource/fraunces/files/fraunces-latin-ext-600-normal.woff2?url';
+import frauncesLatin from '@fontsource/fraunces/files/fraunces-latin-800-normal.woff2?url';
+import frauncesLatinExt from '@fontsource/fraunces/files/fraunces-latin-ext-800-normal.woff2?url';
+import interLatin from '@fontsource/inter/files/inter-latin-800-normal.woff2?url';
+import interLatinExt from '@fontsource/inter/files/inter-latin-ext-800-normal.woff2?url';
+import iosevkaLatin from '@fontsource/iosevka/files/iosevka-latin-800-normal.woff2?url';
 import oswaldLatin from '@fontsource/oswald/files/oswald-latin-600-normal.woff2?url';
 import oswaldLatinExt from '@fontsource/oswald/files/oswald-latin-ext-600-normal.woff2?url';
 import zillaLatin from '@fontsource/zilla-slab/files/zilla-slab-latin-600-normal.woff2?url';
@@ -13,8 +16,11 @@ import zillaLatinExt from '@fontsource/zilla-slab/files/zilla-slab-latin-ext-600
 // Light weights, for words only one document uses. Anton has none.
 import bricolageLightLatin from '@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-300-normal.woff2?url';
 import bricolageLightLatinExt from '@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-ext-300-normal.woff2?url';
-import frauncesLightLatin from '@fontsource/fraunces/files/fraunces-latin-300-normal.woff2?url';
-import frauncesLightLatinExt from '@fontsource/fraunces/files/fraunces-latin-ext-300-normal.woff2?url';
+import frauncesLightLatin from '@fontsource/fraunces/files/fraunces-latin-400-normal.woff2?url';
+import frauncesLightLatinExt from '@fontsource/fraunces/files/fraunces-latin-ext-400-normal.woff2?url';
+import interLightLatin from '@fontsource/inter/files/inter-latin-400-normal.woff2?url';
+import interLightLatinExt from '@fontsource/inter/files/inter-latin-ext-400-normal.woff2?url';
+import iosevkaLightLatin from '@fontsource/iosevka/files/iosevka-latin-400-normal.woff2?url';
 import oswaldLightLatin from '@fontsource/oswald/files/oswald-latin-300-normal.woff2?url';
 import oswaldLightLatinExt from '@fontsource/oswald/files/oswald-latin-ext-300-normal.woff2?url';
 import zillaLightLatin from '@fontsource/zilla-slab/files/zilla-slab-latin-300-normal.woff2?url';
@@ -29,6 +35,25 @@ import playfairLightLatin from '@fontsource/playfair-display/files/playfair-disp
 import abrilLatin from '@fontsource/abril-fatface/files/abril-fatface-latin-400-normal.woff2?url';
 import abrilLatinExt from '@fontsource/abril-fatface/files/abril-fatface-latin-ext-400-normal.woff2?url';
 import playfairLightLatinExt from '@fontsource/playfair-display/files/playfair-display-latin-ext-400-normal.woff2?url';
+import barlowLatin from '@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2?url';
+import barlowLatinExt from '@fontsource/barlow-condensed/files/barlow-condensed-latin-ext-700-normal.woff2?url';
+import barlowLightLatin from '@fontsource/barlow-condensed/files/barlow-condensed-latin-300-normal.woff2?url';
+import barlowLightLatinExt from '@fontsource/barlow-condensed/files/barlow-condensed-latin-ext-300-normal.woff2?url';
+import spaceLatin from '@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2?url';
+import spaceLatinExt from '@fontsource/space-grotesk/files/space-grotesk-latin-ext-700-normal.woff2?url';
+import spaceLightLatin from '@fontsource/space-grotesk/files/space-grotesk-latin-300-normal.woff2?url';
+import spaceLightLatinExt from '@fontsource/space-grotesk/files/space-grotesk-latin-ext-300-normal.woff2?url';
+import unboundedLatin from '@fontsource/unbounded/files/unbounded-latin-800-normal.woff2?url';
+import unboundedLatinExt from '@fontsource/unbounded/files/unbounded-latin-ext-800-normal.woff2?url';
+import unboundedLightLatin from '@fontsource/unbounded/files/unbounded-latin-300-normal.woff2?url';
+import unboundedLightLatinExt from '@fontsource/unbounded/files/unbounded-latin-ext-300-normal.woff2?url';
+import garamondLatin from '@fontsource/eb-garamond/files/eb-garamond-latin-700-normal.woff2?url';
+import garamondLatinExt from '@fontsource/eb-garamond/files/eb-garamond-latin-ext-700-normal.woff2?url';
+import garamondLightLatin from '@fontsource/eb-garamond/files/eb-garamond-latin-400-normal.woff2?url';
+import garamondLightLatinExt from '@fontsource/eb-garamond/files/eb-garamond-latin-ext-400-normal.woff2?url';
+import dmserifLatin from '@fontsource/dm-serif-display/files/dm-serif-display-latin-400-normal.woff2?url';
+import dmserifLatinExt from '@fontsource/dm-serif-display/files/dm-serif-display-latin-ext-400-normal.woff2?url';
+import markerLatin from '@fontsource/permanent-marker/files/permanent-marker-latin-400-normal.woff2?url';
 import { fontWeight, type FontSpec } from '../measure/canvas.ts';
 import { FONT_LIST, LATIN, LATIN_EXT, type FontId, type FontInfo } from './font-list.ts';
 
@@ -70,6 +95,16 @@ const FILES: Record<FontId, { files: FontFile[]; lightFiles: FontFile[] }> = {
   },
   abril: { files: files(abrilLatin, abrilLatinExt), lightFiles: [] },
   fredoka: { files: files(fredokaLatin, fredokaLatinExt), lightFiles: files(fredokaLightLatin, fredokaLightLatinExt) },
+  barlow: { files: files(barlowLatin, barlowLatinExt), lightFiles: files(barlowLightLatin, barlowLightLatinExt) },
+  space: { files: files(spaceLatin, spaceLatinExt), lightFiles: files(spaceLightLatin, spaceLightLatinExt) },
+  unbounded: { files: files(unboundedLatin, unboundedLatinExt), lightFiles: files(unboundedLightLatin, unboundedLightLatinExt) },
+  garamond: { files: files(garamondLatin, garamondLatinExt), lightFiles: files(garamondLightLatin, garamondLightLatinExt) },
+  dmserif: { files: files(dmserifLatin, dmserifLatinExt), lightFiles: [] },
+  // Fontsource has no latin-ext subset of Permanent Marker.
+  marker: { files: [{ url: markerLatin, unicodeRange: LATIN }], lightFiles: [] },
+  inter: { files: files(interLatin, interLatinExt), lightFiles: files(interLightLatin, interLightLatinExt) },
+  // Fontsource has no latin-ext subset of Iosevka.
+  iosevka: { files: [{ url: iosevkaLatin, unicodeRange: LATIN }], lightFiles: [{ url: iosevkaLightLatin, unicodeRange: LATIN }] },
   system: { files: [], lightFiles: [] },
 };
 
