@@ -423,10 +423,14 @@ function galleryCard(ex: Example): HTMLAnchorElement {
   if (page === 'example' && ex === example) b.setAttribute('aria-current', 'page');
   const background = resolvePalette(ex.look.options.palette).background;
   b.innerHTML =
-    `<span class="thumb"><img alt="" loading="lazy" decoding="async" width="1200" height="600" /></span>` +
+    `<span class="thumb"><img alt="" loading="lazy" decoding="async" width="960" height="480" /></span>` +
     `<span class="gcard-body"><span class="tag"></span><strong></strong><span class="tagline"></span></span>`;
   b.querySelector<HTMLElement>('.thumb')!.style.background = background;
-  b.querySelector<HTMLImageElement>('img')!.src = new URL(`gallery/${ex.id}.webp`, siteRoot).href;
+  // Drawn at the sizes cards show them, so the browser doesn't shrink the text (see render-examples.ts).
+  const img = b.querySelector<HTMLImageElement>('img')!;
+  img.sizes = '(max-width: 860px) min(72vw, 280px), (max-width: 1100px) 33vw, min(25vw, 420px)';
+  img.srcset = `${new URL(`gallery/${ex.id}-480.webp`, siteRoot).href} 480w, ${new URL(`gallery/${ex.id}.webp`, siteRoot).href} 960w`;
+  img.src = new URL(`gallery/${ex.id}.webp`, siteRoot).href;
   b.querySelector('.tag')!.textContent = `${ex.docs.length} clouds`;
   b.querySelector('strong')!.textContent = ex.title;
   b.querySelector('.tagline')!.textContent = ex.tagline;
@@ -708,9 +712,18 @@ function setStatus(text: string, kind: 'info' | 'busy' | 'error' = 'info') {
 
 // ---------- Rendering ----------
 
-/** Most clouds per row: four make a 2×2 square, otherwise up to three. The CSS drops columns on narrow screens. */
+/**
+ * Most clouds per row: four make a 2×2 square, up to six go three to a row, and more go in two
+ * rows of up to six (the baby names: girls above, boys below), so they fit on a screen. The CSS
+ * drops columns on narrow screens.
+ */
 function setColumns(n: number) {
-  ui.grid.style.setProperty('--cols', String(n === 4 ? 2 : Math.max(1, Math.min(n, 3))));
+  const cols = n === 4 ? 2 : n <= 6 ? Math.max(1, Math.min(n, 3)) : Math.min(6, Math.ceil(n / 2));
+  ui.grid.style.setProperty('--cols', String(cols));
+  // Six to a row need narrower clouds to fit a laptop's width.
+  ui.grid.style.setProperty('--min-col', cols >= 6 ? '200px' : '260px');
+  // For fitting every row on the screen (see .grid on example pages).
+  ui.grid.style.setProperty('--rows', String(Math.ceil(n / cols)));
 }
 
 function renderSkeleton(n: number) {
@@ -748,6 +761,7 @@ function render() {
   }
   const s = storm;
   ui.grid.style.setProperty('--aspect', `${s.width} / ${s.height}`);
+  ui.grid.style.setProperty('--ratio', String(s.width / s.height));
   ui.grid.style.setProperty('--cloud-bg', s.background);
   setColumns(s.clouds.length);
   ui.grid.innerHTML = s.clouds
@@ -800,6 +814,7 @@ function renderPoster(s: Storm) {
   svg.setAttribute('role', 'img');
   svg.setAttribute('aria-label', `Poster: ${example.poster?.title ?? example.title}`);
   ui.posterView.dataset.shape = shape;
+  ui.posterView.style.setProperty('--ratio', String(poster.width / poster.height));
   showFocus(keptFocus(s));
 }
 tallScreen.addEventListener('change', () => storm && showingPoster() && renderPoster(storm));

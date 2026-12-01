@@ -85,6 +85,40 @@ export function exampleOptions({ look }: Example): Partial<StormOptions> {
 
 export const EXAMPLES: Example[] = [
   {
+    id: 'fairytales',
+    kind: 'text',
+    title: 'Fairy tales and fables',
+    tagline: 'Bold for shared words, thin for the rest',
+    source: { text: 'Project Gutenberg', url: 'https://www.gutenberg.org', license: 'public domain' },
+    blurb:
+      'Six classic collections, one cloud each: Grimm (German), Andersen (Danish), Perrault (French), Aesop’s fables (Greek), ' +
+      'the Arabian Nights and Japanese folk tales. The bigger the word, the more that collection uses it.',
+    findings:
+      'Bold words are in more than one collection’s cloud, thin ones in just one. ' +
+      '“King” is in every cloud except Andersen’s and Aesop’s, and Aesop’s animals have almost nothing in common with the rest.',
+    folder: 'FairyTales',
+    docs: ['Grimm', 'Andersen', 'Perrault', 'Aesop', 'Arabian Nights', 'Japanese Fairy Tales'],
+    look: {
+      font: 'fredoka',
+      ignore: [],
+      options: {
+        palette: 'crayon',
+        markShared: 'weight',
+        maxWords: 40,
+        distinctiveness: 0.4,
+        sizeExponent: 1,
+        verticalShare: 2 / 7,
+        width: 560,
+        height: 560,
+        seed: 774012,
+      },
+    },
+    poster: {
+      subtitle: 'The top words of six classic collections of tales. Bold: in two or more collections’ clouds. Thin: in just one.',
+      footnote: 'Texts: Project Gutenberg (public domain), all in English translation.',
+    },
+  },
+  {
     id: 'shakespeare',
     kind: 'text',
     title: 'Shakespeare: tragedies and comedies',
@@ -151,40 +185,6 @@ export const EXAMPLES: Example[] = [
     poster: {
       subtitle: 'The top words of Arthur Conan Doyle’s four Holmes novels, 1887–1915. Warm colors: in two or more novels’ clouds. Cool: in just one.',
       footnote: 'Texts: Project Gutenberg (public domain).',
-    },
-  },
-  {
-    id: 'fairytales',
-    kind: 'text',
-    title: 'Fairy tales and fables',
-    tagline: 'Bold for shared words, thin for the rest',
-    source: { text: 'Project Gutenberg', url: 'https://www.gutenberg.org', license: 'public domain' },
-    blurb:
-      'Six classic collections, one cloud each: Grimm (German), Andersen (Danish), Perrault (French), Aesop’s fables (Greek), ' +
-      'the Arabian Nights and Japanese folk tales. The bigger the word, the more that collection uses it.',
-    findings:
-      'Bold words are in more than one collection’s cloud, thin ones in just one. ' +
-      '“King” is in every cloud except Andersen’s and Aesop’s, and Aesop’s animals have almost nothing in common with the rest.',
-    folder: 'FairyTales',
-    docs: ['Grimm', 'Andersen', 'Perrault', 'Aesop', 'Arabian Nights', 'Japanese Fairy Tales'],
-    look: {
-      font: 'fredoka',
-      ignore: [],
-      options: {
-        palette: 'crayon',
-        markShared: 'weight',
-        maxWords: 40,
-        distinctiveness: 0.4,
-        sizeExponent: 1,
-        verticalShare: 2 / 7,
-        width: 560,
-        height: 560,
-        seed: 774012,
-      },
-    },
-    poster: {
-      subtitle: 'The top words of six classic collections of tales. Bold: in two or more collections’ clouds. Thin: in just one.',
-      footnote: 'Texts: Project Gutenberg (public domain), all in English translation.',
     },
   },
   {

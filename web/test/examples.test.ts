@@ -33,7 +33,7 @@ describe('example looks', () => {
       // Example pages open on the poster.
       expect(ex.poster?.subtitle, ex.id).toBeTruthy();
       expect(ex.poster?.footnote, ex.id).toBeTruthy();
-      for (const file of [`${ex.id}.webp`, `${ex.id}-card.jpg`]) {
+      for (const file of [`${ex.id}.webp`, `${ex.id}-480.webp`, `${ex.id}-card.jpg`]) {
         expect(existsSync(join(__dirname, '..', 'public', 'gallery', file)), file).toBe(true);
       }
     }

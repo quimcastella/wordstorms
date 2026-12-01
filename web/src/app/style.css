@@ -185,6 +185,20 @@ svg {
   height: 17px;
 }
 
+/* Make your own, as the header's call to action: last, and a button. */
+.top nav a.nav-cta {
+  padding: 0.45rem 0.95rem;
+  border-radius: 9px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.top nav a.nav-cta:hover {
+  color: var(--accent-ink);
+  background: color-mix(in srgb, var(--accent) 85%, var(--text));
+}
+
 /* ---------- Intro and the two paths ---------- */
 
 .intro {
@@ -998,6 +1012,25 @@ body[data-view='examples'] .status[data-kind='info'] {
   box-shadow: var(--shadow);
 }
 
+/*
+ * On example pages, the poster and the clouds are no taller than the window below the header, so
+ * the whole storm shows at once, but never narrower than 720px (or the column): on phones and small
+ * windows they keep the full width and scroll.
+ */
+html[data-page='example'] .poster-view {
+  width: min(100%, max(720px, calc((100dvh - 6rem) * var(--ratio, 1))));
+  margin-inline: auto;
+}
+
+html[data-page='example'] #grid {
+  /* Each row: a cloud (as wide as its height times --ratio) and its 2.9rem caption. */
+  max-width: max(
+    720px,
+    calc(((100dvh - 6rem - (var(--rows, 1) - 1) * var(--gap)) / var(--rows, 1) - 2.9rem) * var(--ratio, 1.33) * var(--cols) + (var(--cols) - 1) * var(--gap))
+  );
+  margin-inline: auto;
+}
+
 .poster-view svg {
   display: block;
   width: 100%;
@@ -1246,13 +1279,13 @@ body[data-view='examples'] .status[data-kind='info'] {
 }
 
 .grid {
-  /* At most --cols clouds per row (set by the app), fewer when a cloud would get narrower than 260px. */
+  /* At most --cols clouds per row (set by the app), fewer when a cloud would get narrower than --min-col. */
   --cols: 3;
   --gap: 1.1rem;
   display: grid;
   grid-template-columns: repeat(
     auto-fill,
-    minmax(max(min(100%, 260px), calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols))), 1fr)
+    minmax(max(min(100%, var(--min-col, 260px)), calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols))), 1fr)
   );
   gap: var(--gap);
 }
@@ -1979,9 +2012,13 @@ a.gh-button:hover {
     display: none;
   }
 
-  .top nav a[data-nav='examples'],
-  .top nav a[data-nav='create'] {
+  .top nav a[data-nav='examples'] {
     display: none;
+  }
+
+  .top nav a.nav-cta {
+    padding: 0.38rem 0.75rem;
+    font-size: 0.88rem;
   }
 
   .top nav {
