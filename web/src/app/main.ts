@@ -14,7 +14,7 @@ import { docsFromCsv } from '../core/data.ts';
 import { createCanvasMeasurer } from '../measure/canvas.ts';
 import { drawPoster, layoutPoster, posterToSvg, type PosterContext } from '../render/poster.ts';
 import { docSize, docWords, mergeDocs, weightsDoc } from './documents.ts';
-import { EXAMPLES, exampleById, loadExample, type Example, type ExampleData, type ExampleLook } from './examples.ts';
+import { EXAMPLES, exampleById, loadExample, loadLayout, type Example, type ExampleData, type ExampleLook } from './examples.ts';
 import { embeddedFontCss, fontById, FONTS, type CloudFont } from './fonts.ts';
 import { documentsBucket, secondsBucket, track, wordsBucket } from './track.ts';
 import './style.css';
@@ -151,6 +151,12 @@ let rerunTimer = 0;
 let pinned: Focus | null = null;
 /** The documents of the last storm tracked as made, so changing a setting doesn't count as a new one. */
 let trackedDocs: Doc[] | null = null;
+/**
+ * The example's own layout (loadLayout), shown instead of laying it out again while its documents,
+ * font and options are as it came: New layout, any setting or your own files lay it out live.
+ */
+let stored: { docs: Doc[]; font: string; options: string; storm: Storm } | null = null;
+const optionsKey = () => JSON.stringify(readOptions());
 
 // ---------- Pickers ----------
 
@@ -288,9 +294,10 @@ async function showExample(ex: Example) {
   showHeading();
   setStatus('Loading example…', 'busy');
   try {
-    const loaded = await loadExample(ex);
+    const [loaded, layout] = await Promise.all([loadExample(ex), loadLayout(ex)]);
     exampleData = loaded;
     ({ docs, categories, categoryColors } = loaded);
+    stored = layout && { docs, font: ex.look.font, options: optionsKey(), storm: layout };
     docsChanged();
   } catch (err) {
     track('Error', { kind: 'example' });
@@ -308,7 +315,9 @@ async function startFromExample(ex: Example) {
   renderSkeleton(ex.docs.length);
   setStatus('Loading example…', 'busy');
   try {
-    ({ docs, categories, categoryColors } = await loadExample(ex));
+    const [loaded, layout] = await Promise.all([loadExample(ex), loadLayout(ex)]);
+    ({ docs, categories, categoryColors } = loaded);
+    stored = layout && { docs, font: ex.look.font, options: optionsKey(), storm: layout };
     syncControls();
     docsChanged();
   } catch (err) {
@@ -654,6 +663,21 @@ function run() {
     return;
   }
   const font = fontById(selected('font'));
+  if (stored && docs === stored.docs && font.id === stored.font && optionsKey() === stored.options) {
+    const s = stored.storm;
+    setStatus('Drawing…', 'busy');
+    Promise.all([pageFont(font, false), pageFont(font, true)])
+      .catch(() => {})
+      .then(() => {
+        if (id !== job) return;
+        storm = s;
+        stormFont = font;
+        ui.grid.removeAttribute('aria-busy');
+        render();
+        setStatus(summary(s, s.stats.millis));
+      });
+    return;
+  }
   const started = performance.now();
   setStatus(`Building ${docs.length} cloud${docs.length === 1 ? '' : 's'}…`, 'busy');
   if (!storm) renderSkeleton(docs.length);

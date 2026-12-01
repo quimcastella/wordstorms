@@ -1,6 +1,6 @@
 // Loads the built-in examples; each one's texts or table is only downloaded when picked.
 import { docsFromCsv } from '../core/data.ts';
-import type { Doc } from '../core/storm.ts';
+import type { Doc, Storm } from '../core/storm.ts';
 import { EXAMPLES, exampleOptions, type Example, type ExampleLook } from './example-list.ts';
 
 export { EXAMPLES, exampleOptions, type Example, type ExampleLook };
@@ -34,4 +34,19 @@ export async function loadExample(example: Example): Promise<ExampleData> {
     }),
   );
   return { docs, categories: {}, categoryColors: {} };
+}
+
+/**
+ * An example's layout as scripts/render-examples.ts made it (public/layouts/<id>.json), to show
+ * as it is: laid out again in a browser, which measures text a little differently, the same
+ * seed comes out another way. Null if it can't be loaded, to lay the example out instead.
+ */
+export async function loadLayout(example: Example): Promise<Storm | null> {
+  try {
+    const root = new URL(document.documentElement.dataset.root ?? './', location.href);
+    const res = await fetch(new URL(`layouts/${example.id}.json`, root));
+    return res.ok ? ((await res.json()) as Storm) : null;
+  } catch {
+    return null;
+  }
 }

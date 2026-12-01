@@ -1,10 +1,15 @@
 // Reads a built-in example's documents in Node: its text files, or its table
-// with the table's categories and colors. `root` is the examples folder.
+// with the table's categories and colors. `root` is the examples folder. Also
+// lays an example out as the site shows it, for the layouts the site ships.
+import { createCanvas, GlobalFonts } from '@napi-rs/canvas';
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { docsFromCsv } from '../src/core/data.ts';
-import type { Doc, StormOptions } from '../src/core/storm.ts';
+import { generateStorm, type Doc, type Storm, type StormOptions } from '../src/core/storm.ts';
+import { createCanvasMeasurer, fontWeight } from '../src/measure/canvas.ts';
 import { exampleOptions, type Example } from '../src/app/example-list.ts';
+import { FONT_LIST } from '../src/app/font-list.ts';
 
 export interface ExampleData {
   docs: Doc[];
@@ -22,3 +27,33 @@ export function readExample(ex: Example, root: string): ExampleData {
 export function exampleStormOptions(ex: Example, data: ExampleData): Partial<StormOptions> {
   return { ...exampleOptions(ex), categories: data.categories, categoryColors: data.categoryColors };
 }
+
+let fontsRegistered = false;
+
+/** Registers every cloud font's regular and light weights with @napi-rs/canvas, under its @font-face name. */
+export function registerFonts(): void {
+  if (fontsRegistered) return;
+  fontsRegistered = true;
+  const modules = join(dirname(fileURLToPath(import.meta.url)), '..', 'node_modules', '@fontsource');
+  for (const f of FONT_LIST.filter((f) => f.package)) {
+    for (const weight of new Set([fontWeight(f.spec), fontWeight(f.spec, true)])) {
+      GlobalFonts.registerFromPath(join(modules, f.package, 'files', `${f.package}-latin-${weight}-normal.woff2`), f.face);
+    }
+  }
+}
+
+/**
+ * An example laid out with its own look. The site shows this very layout (public/layouts/), rather
+ * than laying the example out again: browsers measure text a little differently from each other
+ * and from Node, and the smallest difference sends a layout somewhere else.
+ */
+export function exampleStorm(ex: Example, root: string): Storm {
+  registerFonts();
+  const data = readExample(ex, root);
+  const font = FONT_LIST.find((f) => f.id === ex.look.font)!.spec;
+  return generateStorm(data.docs, exampleStormOptions(ex, data), createCanvasMeasurer((w, h) => createCanvas(w, h), font));
+}
+
+/** A storm as a layout file for the site: JSON, with fractions to 0.001. */
+export const layoutJson = (storm: Storm): string =>
+  JSON.stringify(storm, (_, v) => (typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 1000) / 1000 : v));

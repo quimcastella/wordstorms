@@ -5,7 +5,7 @@ import { EXAMPLES, exampleOptions } from '../src/app/example-list.ts';
 import { FONT_LIST } from '../src/app/font-list.ts';
 import { isHexColor } from '../src/core/color.ts';
 import { PALETTES } from '../src/core/palettes.ts';
-import { readExample } from '../scripts/example-data.ts';
+import { exampleStorm, layoutJson, readExample } from '../scripts/example-data.ts';
 
 const root = join(__dirname, '..', '..', 'examples');
 const onStep = (v: number, steps: number) => Math.abs(v * steps - Math.round(v * steps)) < 1e-9;
@@ -67,4 +67,23 @@ describe('example data', () => {
       expect(readFileSync(join(root, 'data', ex.csv)).length, ex.id).toBeLessThan(200_000);
     }
   });
+});
+
+describe('example layouts', () => {
+  // The site shows public/layouts/ as they are; after changing an example or the layout code, run
+  // `npm run render-examples` to lay them out again (and redraw the gallery and README pictures).
+  it('are what the examples lay out as now', () => {
+    const withoutTime = (json: string) => {
+      const s = JSON.parse(json);
+      delete s.stats.millis;
+      return s;
+    };
+    for (const ex of EXAMPLES) {
+      const file = join(__dirname, '..', 'public', 'layouts', `${ex.id}.json`);
+      expect(existsSync(file), `${ex.id}: no layout; run npm run render-examples`).toBe(true);
+      expect(withoutTime(layoutJson(exampleStorm(ex, root))), `${ex.id}: layout out of date; run npm run render-examples`).toEqual(
+        withoutTime(readFileSync(file, 'utf8')),
+      );
+    }
+  }, 60_000);
 });
