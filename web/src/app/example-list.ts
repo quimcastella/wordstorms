@@ -145,7 +145,7 @@ export const EXAMPLES: Example[] = [
         verticalShare: 1 / 7,
         width: 640,
         height: 480,
-        seed: 869263,
+        seed: 867959,
       },
     },
     poster: {
@@ -179,7 +179,7 @@ export const EXAMPLES: Example[] = [
         verticalShare: 2 / 7,
         width: 560,
         height: 560,
-        seed: 311934,
+        seed: 774012,
       },
     },
     poster: {
@@ -212,7 +212,7 @@ export const EXAMPLES: Example[] = [
         wordPadding: 0.04,
         width: 560,
         height: 480,
-        seed: 15924,
+        seed: 730505,
       },
     },
     poster: {
@@ -248,7 +248,7 @@ export const EXAMPLES: Example[] = [
         wordPadding: 0.04,
         width: 600,
         height: 480,
-        seed: 123461,
+        seed: 102694,
       },
     },
     poster: {
@@ -284,7 +284,7 @@ export const EXAMPLES: Example[] = [
         wordPadding: 0.03,
         width: 500,
         height: 460,
-        seed: 1060,
+        seed: 481980,
       },
     },
     poster: {
@@ -318,7 +318,7 @@ export const EXAMPLES: Example[] = [
         wordPadding: 0.06,
         width: 560,
         height: 460,
-        seed: 139,
+        seed: 708684,
       },
     },
     poster: {
