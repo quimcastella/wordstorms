@@ -2,7 +2,7 @@
 
 Changes to the `wordstorms` npm package: the command line and the library.
 
-## Unreleased
+## 0.3.0 (2026-12-01)
 
 ### Changed
 
@@ -43,7 +43,7 @@ Changes to the `wordstorms` npm package: the command line and the library.
 - Palettes `nord`, `solarized`, `solarized-dark`, `gruvbox`, `dracula`,
   `catppuccin`, `okabe-ito` (told apart with any color blindness), `viridis`
   and `riso`.
-- Fonts `inter`, `iosevka`, `barlow` (condensed), `space` (Space Grotesk),
+- Fonts `inter`, `jetbrains` (JetBrains Mono), `barlow` (condensed), `space` (Space Grotesk),
   `unbounded` (wide), `garamond`, `dmserif` and `marker` (handwritten).
 - `wordPadding` (`--padding`): room around every word, so neighbors don't
   run together.
@@ -72,7 +72,7 @@ Changes to the `wordstorms` npm package: the command line and the library.
   wide and sets the title and small print.
 - `--example` runs the site's table examples too (`cuisines`, `baby-names`,
   `developers`, `dataviz-tools`), with their poster text.
-- Two more fonts, Inter and Iosevka; Fraunces is now drawn heavier (800, with
+- Two more fonts, Inter and JetBrains Mono; Fraunces is now drawn heavier (800, with
   400 for light words).
 - `registerFont` in `wordstorms/node`, and `--font-file` on the command line.
 - `shares` and `aboveAverage`, for turning counts and ratings into storms

@@ -1,6 +1,6 @@
 {
   "name": "wordstorms",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Word clouds that line up, so you can compare documents: coordinated word clouds as a command line tool, a TypeScript library and a web app",
   "license": "Apache-2.0",
   "repository": {
@@ -81,7 +81,7 @@
     "@fontsource/fraunces": "^5.3.0",
     "@fontsource/fredoka": "^5.3.0",
     "@fontsource/inter": "^5.3.0",
-    "@fontsource/iosevka": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
     "@fontsource/oswald": "^5.3.0",
     "@fontsource/permanent-marker": "^5.3.0",
     "@fontsource/playfair-display": "^5.3.0",

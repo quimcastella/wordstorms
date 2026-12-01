@@ -140,7 +140,7 @@ are relative to where you run it.
 | `--colors <list>` | Your own word colors instead of the palette's, like `"#b3361b,#3f6e2a,#5e3a1c"` | |
 | `--background <color>` | Your own background, like `"#f3e8d0"` | |
 | `--color <how>` | How words get colors: `random`, `category` (from a CSV's category column; the default when there is one) or `peak` (the cloud a word is most prominent in, as a ramp of `--colors` from the first cloud to the last) | `random` |
-| `--font <id>` | `oswald`, `bricolage`, `anton`, `fraunces`, `zilla`, `playfair`, `abril`, `fredoka`, `barlow`, `space`, `unbounded`, `garamond`, `dmserif`, `marker`, `inter`, `iosevka`, `system` | `oswald` |
+| `--font <id>` | `oswald`, `bricolage`, `anton`, `fraunces`, `zilla`, `playfair`, `abril`, `fredoka`, `barlow`, `space`, `unbounded`, `garamond`, `dmserif`, `marker`, `inter`, `jetbrains`, `system` | `oswald` |
 | `--font-file <file>` | A font file (`.ttf`, `.otf`, `.woff`, `.woff2`) instead of `--font`. Repeat it for each weight as `file:weight`, like `--font-file Bold.ttf:700 --font-file Light.ttf:300`: words use the heaviest, and with `--mark weight` unshared words the lightest | |
 | `--padding <em>` | Room around every word, 0–1 of its size, so neighbors don't run together. 0.04 is a thin gap | 0 |
 | `--tries <n>` | Lay the storm out with `n` layout numbers from `--seed` on and keep the most compact, best aligned one (shared words in the same spots and the same order); it prints the number to use again | 1 |

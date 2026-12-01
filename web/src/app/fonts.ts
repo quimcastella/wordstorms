@@ -8,7 +8,8 @@ import frauncesLatin from '@fontsource/fraunces/files/fraunces-latin-800-normal.
 import frauncesLatinExt from '@fontsource/fraunces/files/fraunces-latin-ext-800-normal.woff2?url';
 import interLatin from '@fontsource/inter/files/inter-latin-800-normal.woff2?url';
 import interLatinExt from '@fontsource/inter/files/inter-latin-ext-800-normal.woff2?url';
-import iosevkaLatin from '@fontsource/iosevka/files/iosevka-latin-800-normal.woff2?url';
+import jetbrainsLatin from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-800-normal.woff2?url';
+import jetbrainsLatinExt from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-ext-800-normal.woff2?url';
 import oswaldLatin from '@fontsource/oswald/files/oswald-latin-600-normal.woff2?url';
 import oswaldLatinExt from '@fontsource/oswald/files/oswald-latin-ext-600-normal.woff2?url';
 import zillaLatin from '@fontsource/zilla-slab/files/zilla-slab-latin-600-normal.woff2?url';
@@ -20,7 +21,8 @@ import frauncesLightLatin from '@fontsource/fraunces/files/fraunces-latin-400-no
 import frauncesLightLatinExt from '@fontsource/fraunces/files/fraunces-latin-ext-400-normal.woff2?url';
 import interLightLatin from '@fontsource/inter/files/inter-latin-400-normal.woff2?url';
 import interLightLatinExt from '@fontsource/inter/files/inter-latin-ext-400-normal.woff2?url';
-import iosevkaLightLatin from '@fontsource/iosevka/files/iosevka-latin-400-normal.woff2?url';
+import jetbrainsLightLatin from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2?url';
+import jetbrainsLightLatinExt from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-ext-400-normal.woff2?url';
 import oswaldLightLatin from '@fontsource/oswald/files/oswald-latin-300-normal.woff2?url';
 import oswaldLightLatinExt from '@fontsource/oswald/files/oswald-latin-ext-300-normal.woff2?url';
 import zillaLightLatin from '@fontsource/zilla-slab/files/zilla-slab-latin-300-normal.woff2?url';
@@ -103,8 +105,7 @@ const FILES: Record<FontId, { files: FontFile[]; lightFiles: FontFile[] }> = {
   // Fontsource has no latin-ext subset of Permanent Marker.
   marker: { files: [{ url: markerLatin, unicodeRange: LATIN }], lightFiles: [] },
   inter: { files: files(interLatin, interLatinExt), lightFiles: files(interLightLatin, interLightLatinExt) },
-  // Fontsource has no latin-ext subset of Iosevka.
-  iosevka: { files: [{ url: iosevkaLatin, unicodeRange: LATIN }], lightFiles: [{ url: iosevkaLightLatin, unicodeRange: LATIN }] },
+  jetbrains: { files: files(jetbrainsLatin, jetbrainsLatinExt), lightFiles: files(jetbrainsLightLatin, jetbrainsLightLatinExt) },
   system: { files: [], lightFiles: [] },
 };
 

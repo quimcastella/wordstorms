@@ -18,7 +18,7 @@ export type FontId =
   | 'dmserif'
   | 'marker'
   | 'inter'
-  | 'iosevka'
+  | 'jetbrains'
   | 'system';
 
 export interface FontInfo {
@@ -160,12 +160,12 @@ export const FONT_LIST: FontInfo[] = [
     package: 'inter',
   },
   {
-    id: 'iosevka',
-    label: 'Iosevka',
+    id: 'jetbrains',
+    label: 'JetBrains Mono',
     note: 'Monospace, like code',
-    face: 'Iosevka',
-    spec: { family: '"Iosevka", ui-monospace, monospace', weight: 800, lightWeight: 400 },
-    package: 'iosevka',
+    face: 'JetBrains Mono',
+    spec: { family: '"JetBrains Mono", ui-monospace, monospace', weight: 800, lightWeight: 400 },
+    package: 'jetbrains-mono',
   },
   {
     id: 'system',
