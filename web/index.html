@@ -361,37 +361,53 @@
 
     <section id="how" class="about">
       <h2>How it works</h2>
-      <div class="how-grid">
-        <div>
-          <p class="compare-lede">
-            Ordinary word clouds are made one at a time, so the same word lands in a new place and color in every cloud and
-            you have to hunt for it. A word storm lays the clouds out together: a word keeps its place and color in every
-            cloud it’s in, so similar documents get similar-looking clouds and an odd one out stands out. Below, follow
-            “king” through the fairy tales, and see how Aesop’s fables, about foxes and lions, look nothing like the rest.
-          </p>
-          <ol class="steps">
-            <li><strong>Pick the words.</strong> Each document’s most frequent words, without common ones like “the”, and a boost for words it uses more than the others if you ask for one.</li>
-            <li><strong>Line up shared words.</strong> A word in several documents moves toward the average of its positions until it settles.</li>
-            <li><strong>Tidy up.</strong> A force layout pushes overlapping words apart, small ones giving way to big ones. It keeps shared words in the same order in every cloud and pulls big words to the middle, so clouds stay compact.</li>
-            <li><strong>Fill in.</strong> Words only one document uses go in last, around the shared ones.</li>
-          </ol>
-          <p class="fineprint">
-            The <a href="https://github.com/quimcastella/wordstorms/blob/master/ALGORITHM.md" rel="noopener">full algorithm</a> is on GitHub,
-            and the <a href="https://arxiv.org/abs/1301.0503" rel="noopener">paper</a> explains the method and how we tested it.
-          </p>
-        </div>
-      </div>
-      <div class="compare-grid" id="compare">
-        <figure class="compare-col">
-          <figcaption><strong>Word storm</strong><span>Shared words line up</span></figcaption>
+      <p class="compare-lede">
+        Ordinary word clouds are made one at a time, so the same word lands in a new place and color in every cloud. A word
+        storm lays the clouds out together: a word keeps its place and color in every cloud it’s in. Here are the same six
+        collections of fairy tales and fables, both ways.
+      </p>
+      <div class="versus" id="compare">
+        <figure class="side side-storm">
+          <figcaption><strong>Word storm</strong><span>Six clouds laid out together</span></figcaption>
           <div class="grid mini" id="cmpStorm"></div>
         </figure>
-        <figure class="compare-col">
-          <figcaption><strong>Six separate clouds</strong><span>Each one made on its own</span></figcaption>
+        <div class="vs" aria-hidden="true"><span>vs</span></div>
+        <figure class="side side-ordinary">
+          <figcaption><strong>Ordinary word clouds</strong><span>The same six, each made on its own</span></figcaption>
           <div class="grid mini" id="cmpSeparate"></div>
         </figure>
       </div>
-      <p class="fineprint" id="cmpStatus">Hover a word to find it in the other clouds.</p>
+      <p class="cmp-status" id="cmpStatus" aria-live="polite">Hover over a word, or tap one, to find it on both sides.</p>
+      <ul class="benefits" id="cmpBenefits">
+        <li>
+          <strong>Words are easy to find.</strong>
+          <span>See at a glance which tales have a word and which don’t: it’s in the same spot in each.</span>
+          <span class="try">
+            Try: <button type="button" class="chip" data-show-word="king">king</button>
+            <button type="button" class="chip" data-show-word="monkey">monkey</button>
+            <button type="button" class="chip" data-show-word="little">little</button>
+          </span>
+        </li>
+        <li>
+          <strong>Similar documents get similar clouds.</strong>
+          <span>Tales that share words get clouds that look alike, and one that doesn’t stands out, like Aesop’s fables of foxes and lions.</span>
+          <span class="try">
+            Try: <button type="button" class="chip" data-show-doc="Aesop">Aesop</button>
+            <button type="button" class="chip" data-show-alike hidden>the two most alike</button>
+          </span>
+        </li>
+      </ul>
+      <h3 class="steps-title">How a storm is laid out</h3>
+      <ol class="steps">
+        <li><strong>Pick the words.</strong> Each document’s most frequent words, without common ones like “the”, and a boost for words it uses more than the others if you ask for one.</li>
+        <li><strong>Line up shared words.</strong> A word in several documents moves toward the average of its positions until it settles.</li>
+        <li><strong>Tidy up.</strong> A force layout pushes overlapping words apart, small ones giving way to big ones. It keeps shared words in the same order in every cloud and pulls big words to the middle, so clouds stay compact.</li>
+        <li><strong>Fill in.</strong> Words only one document uses go in last, around the shared ones.</li>
+      </ol>
+      <p class="fineprint">
+        The <a href="https://github.com/quimcastella/wordstorms/blob/master/ALGORITHM.md" rel="noopener">full algorithm</a> is on GitHub,
+        and the <a href="https://arxiv.org/abs/1301.0503" rel="noopener">paper</a> explains the method and how we tested it.
+      </p>
     </section>
 
     <dialog id="posterDialog" class="dialog" aria-labelledby="posterHeading">
@@ -440,7 +456,7 @@
           <p>Word clouds that line up, so you can compare documents. Free and open source, on the web, the command line and as a library.</p>
           <a class="button gh-button" href="https://github.com/quimcastella/wordstorms" rel="noopener">
             <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-            Star it on GitHub
+            View on GitHub
           </a>
         </div>
         <nav class="foot-nav" aria-label="More">
@@ -453,7 +469,6 @@
             <li><a href="https://github.com/quimcastella/wordstorms#command-line" rel="noopener">Command line</a></li>
             <li><a href="https://github.com/quimcastella/wordstorms#use-it-as-a-library" rel="noopener">Library</a></li>
             <li><a href="https://www.npmjs.com/package/wordstorms" rel="noopener">npm</a></li>
-            <li><a href="https://arxiv.org/abs/1301.0503" rel="noopener">The paper</a></li>
           </ul>
         </nav>
       </div>

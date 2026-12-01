@@ -423,7 +423,7 @@ function galleryCard(ex: Example): HTMLAnchorElement {
   if (page === 'example' && ex === example) b.setAttribute('aria-current', 'page');
   const background = resolvePalette(ex.look.options.palette).background;
   b.innerHTML =
-    `<span class="thumb"><img alt="" loading="lazy" decoding="async" width="640" height="480" /></span>` +
+    `<span class="thumb"><img alt="" loading="lazy" decoding="async" width="1200" height="600" /></span>` +
     `<span class="gcard-body"><span class="tag"></span><strong></strong><span class="tagline"></span></span>`;
   b.querySelector<HTMLElement>('.thumb')!.style.background = background;
   b.querySelector<HTMLImageElement>('img')!.src = new URL(`gallery/${ex.id}.webp`, siteRoot).href;
@@ -433,17 +433,29 @@ function galleryCard(ex: Example): HTMLAnchorElement {
   return b;
 }
 
-/** The gallery in two groups: texts, and tables of results. */
+/** The card that opens Make your own, at the end of the texts. */
+function createCard(): HTMLAnchorElement {
+  const b = document.createElement('a');
+  b.className = 'gcard gcard-create';
+  b.href = createUrl();
+  b.innerHTML =
+    `<span class="thumb"><span class="plus" aria-hidden="true">+</span><span>Your text files or a .csv</span></span>` +
+    `<span class="gcard-body"><span class="tag">Make your own</span><strong>Your own documents</strong>` +
+    `<span class="tagline">Runs in your browser; nothing is uploaded</span></span>`;
+  return b;
+}
+
+/** The gallery in two groups: texts (and making your own), and tables of results. */
 function buildExampleLists() {
-  const group = (kind: Example['kind'], title: string) => {
+  const group = (kind: Example['kind'], title: string, ...extra: HTMLElement[]) => {
     const g = document.createElement('div');
     g.className = 'gallery-group';
     const h = document.createElement('h3');
     h.textContent = title;
-    g.append(h, ...EXAMPLES.filter((e) => e.kind === kind).map(galleryCard));
+    g.append(h, ...EXAMPLES.filter((e) => e.kind === kind).map(galleryCard), ...extra);
     return g;
   };
-  ui.galleryGrid.replaceChildren(group('text', 'Texts side by side'), group('table', 'Surveys and data'));
+  ui.galleryGrid.replaceChildren(group('text', 'Texts side by side', ...(page === 'home' ? [createCard()] : [])), group('table', 'Surveys and data'));
 }
 
 // ---------- Documents ----------
@@ -1137,7 +1149,7 @@ if (page === 'home') {
   if (old) location.replace(exampleUrl(old));
   else if (location.hash === '#create') location.replace(createUrl());
   window.addEventListener('hashchange', () => location.hash === '#create' && location.replace(createUrl()));
-  setupComparison($('cmpStorm'), $('cmpSeparate'), $('cmpStatus'));
+  setupComparison($('cmpStorm'), $('cmpSeparate'), $('cmpStatus'), $('cmpBenefits'));
 } else if (page === 'example') {
   setView('examples');
   // An example opens on its poster (#clouds on its clouds); one without poster text shows only clouds.

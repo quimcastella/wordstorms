@@ -104,11 +104,23 @@ function sitePages(): Plugin {
   };
 }
 
+/**
+ * The feedback tool (dev/feedback.ts), on every page of the dev server and never in a build:
+ * click "Feedback" at the bottom right, then click things on the page to leave notes on them.
+ */
+function feedbackTool(): Plugin {
+  return {
+    name: 'feedback-tool',
+    apply: 'serve',
+    transformIndexHtml: () => [{ tag: 'script', attrs: { type: 'module', src: '/dev/feedback.ts' }, injectTo: 'body' }],
+  };
+}
+
 export default defineConfig({
   // Relative asset paths so the build works from any sub-path (e.g. GitHub Pages).
   base: './',
   worker: { format: 'es' },
   // The example documents live in ../examples.
   server: { fs: { allow: ['..'] } },
-  plugins: [sitePages()],
+  plugins: [sitePages(), feedbackTool()],
 });

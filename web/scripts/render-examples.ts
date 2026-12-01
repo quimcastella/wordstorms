@@ -218,7 +218,7 @@ function drawRows(rows: { title: string; clouds: Cloud[] }[], size: { width: num
   console.log(`icons, card   → ${publicDir}`);
 }
 
-// The gallery's pictures (the first four clouds, 2×2, 640×480) and each example page's
+// The gallery's pictures (the first two clouds side by side, 1200×600 for sharp screens) and each example page's
 // 1200×630 share card (a wide poster of the first three clouds), in public/gallery/.
 {
   const galleryDir = join(here, '..', 'public', 'gallery');
@@ -228,16 +228,18 @@ function drawRows(rows: { title: string; clouds: Cloud[] }[], size: { width: num
     const font = FONT_LIST.find((f) => f.id === ex.look.font)!.spec;
     const frame = cropStorm(storm);
 
-    const thumb = createCanvas(640, 480);
+    // Two clouds big enough to read on a card, rather than four too small to.
+    const [W, H] = [1200, 600];
+    const thumb = createCanvas(W, H);
     const t = thumb.getContext('2d');
     t.fillStyle = storm.background;
-    t.fillRect(0, 0, 640, 480);
-    const pad = 14;
-    const cell = { width: (640 - 3 * pad) / 2, height: (480 - 3 * pad) / 2 };
+    t.fillRect(0, 0, W, H);
+    const pad = 36;
+    const cell = { width: (W - 3 * pad) / 2, height: H - 2 * pad };
     const scale = Math.min(cell.width / frame.width, cell.height / frame.height);
-    frame.clouds.slice(0, 4).forEach((cloud, i) => {
-      const x = pad + (i % 2) * (cell.width + pad) + (cell.width - frame.width * scale) / 2;
-      const y = pad + Math.floor(i / 2) * (cell.height + pad) + (cell.height - frame.height * scale) / 2;
+    frame.clouds.slice(0, 2).forEach((cloud, i) => {
+      const x = pad + i * (cell.width + pad) + (cell.width - frame.width * scale) / 2;
+      const y = pad + (cell.height - frame.height * scale) / 2;
       drawCloud(t, cloud, font, { x, y, scale });
     });
     writeFileSync(join(galleryDir, `${ex.id}.webp`), thumb.toBuffer('image/webp', 82));
