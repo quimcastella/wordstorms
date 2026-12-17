@@ -110,6 +110,32 @@ describe('layoutPoster sections', () => {
     expect(clouds[3].x).toBeGreaterThan(clouds[0].x); // a short row is centered
     expect(clouds.map((c) => c.cloud.name)).toEqual(s.clouds.map((c) => c.name));
   });
+
+  it('names the columns once when every section is one row with the same names', () => {
+    const cloud = (name: string) => ({ name, skipped: [], words: [word('one', 100, 100)] });
+    const s = storm([cloud('Girls · 1910s'), cloud('Girls · 1930s'), cloud('Boys · 1910s'), cloud('Boys · 1930s')]);
+    const measurer = { measure: (text: string, size: number) => ({ width: text.length * size * 0.5, height: size }) } as never;
+    const poster = layoutPoster(s, measurer, { shape: 'wide', columns: 2, sections: ' · ', signature: '' });
+    const texts = poster.items.flatMap((i) => (i.type === 'text' ? [i.text] : []));
+    expect(texts).toEqual(['Girls', '1910s', '1930s', 'Boys']);
+    const clouds = poster.items.flatMap((i) => (i.type === 'cloud' ? [i] : []));
+    expect(clouds[2].x).toBe(clouds[0].x); // boys line up under the girls' names
+  });
+});
+
+describe('layoutPoster footnote', () => {
+  const measurer = { measure: (text: string, size: number) => ({ width: text.length * size * 0.5, height: size }) } as never;
+  const baseline = (poster: ReturnType<typeof layoutPoster>, text: string) => poster.items.find((i) => i.type === 'text' && i.text === text)?.y;
+
+  it('puts a short footnote and the signature on one line', () => {
+    const poster = layoutPoster(storm([{ name: 'a', skipped: [], words: [word('one', 100, 100)] }]), measurer, { shape: 'wide', crop: false, footnote: 'Data: X', signature: 'Sig' });
+    expect(baseline(poster, 'Sig')).toBe(baseline(poster, 'Data: X'));
+  });
+
+  it('puts the signature under a footnote that has no room beside it', () => {
+    const poster = layoutPoster(storm([{ name: 'a', skipped: [], words: [word('one', 100, 100)] }]), measurer, { footnote: 'Data: X\nmore', signature: 'Sig' });
+    expect(baseline(poster, 'Sig')).toBeGreaterThan(baseline(poster, 'more')!);
+  });
 });
 
 describe('posterToSvg', () => {
