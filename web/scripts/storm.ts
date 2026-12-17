@@ -85,6 +85,8 @@ Options:
       --footnote <text>  Poster small print, like the data source
       --shape <s>        Poster for phones (tall, the default) or screens and slides (wide)
       --columns <n>      Clouds per row on the poster (default: from --shape)
+      --label-size <px>  Size of the poster's cloud names; titles, margins and gaps scale with it,
+                         so a smaller size leaves more of the poster to the clouds (default: from the width)
       --sections <sep>   Split cloud names at <sep> into a poster section and a name: with " · ",
                          "Girls · 1910s" goes in a row under "Girls", labeled "1910s"
       --signature <text> Poster credit line ("" for none; default: Made with Word Storms · wordstorms.org)
@@ -141,6 +143,7 @@ const { values: args, positionals } = attempt(() => parseArgs({
     subtitle: { type: 'string' },
     footnote: { type: 'string' },
     columns: { type: 'string' },
+    'label-size': { type: 'string' },
     shape: { type: 'string' },
     signature: { type: 'string' },
     size: { type: 'string' },
@@ -294,6 +297,7 @@ if (args.size) {
 const scale = number('scale', args.scale, 0.25, 8) ?? 2;
 const tries = number('tries', args.tries, 1, 1000, true) ?? 1;
 const columns = number('columns', args.columns, 1, 100, true);
+const labelSize = number('label-size', args['label-size'], 4, 1000);
 if (args.shape !== undefined && args.shape !== 'tall' && args.shape !== 'wide') fail(`--shape should be tall or wide, not "${args.shape}".`);
 const shape = args.shape as 'tall' | 'wide' | undefined;
 
@@ -403,6 +407,7 @@ if (formats.includes('poster')) {
     shape,
     signature: args.signature,
     columns: columns ?? example?.poster?.columns?.[shape ?? 'tall'],
+    labelSize,
     sections: args.sections ?? example?.poster?.sections,
     title: args.title ?? example?.poster?.title ?? example?.title,
     subtitle: args.subtitle ?? example?.poster?.subtitle,

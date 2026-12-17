@@ -2,6 +2,21 @@
 
 Changes to the `wordstorms` npm package: the command line and the library.
 
+## Unreleased
+
+### Changed
+
+- **Posters name shared columns once.** When every section is one row with the
+  same cloud names, like "Girls" and "Boys" by decade, the names appear only
+  over the first row.
+- **A short footnote and the signature share a line** on posters when both fit.
+
+### Added
+
+- `--label-size <px>` on the command line sets the size of the poster's
+  cloud names. Titles, margins and gaps scale with it, so a smaller size
+  leaves more of the poster to the clouds.
+
 ## 0.3.0 (2026-12-01)
 
 ### Changed

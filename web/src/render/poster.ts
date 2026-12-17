@@ -161,6 +161,14 @@ export function layoutPoster(storm: Storm, measurer: GlyphMeasurer, opts: Poster
   const fit = Math.min(1, ...sections.flatMap((sec) => sec.clouds.map((c) => (0.95 * frame.width) / Math.max(1, labelWidth(c)))));
   const nameSize = L * fit;
   const noteSize = 0.85 * nameSize;
+  // Sections that each fill one row with the same names, like "Girls" and "Boys" by decade,
+  // name their columns once, over the first section, instead of over every row.
+  const first = sections[0]?.clouds ?? [];
+  const sharedNames =
+    sections.length > 1 &&
+    sections.every(
+      (sec) => sec.clouds.length <= columns && sec.clouds.length === first.length && sec.clouds.every((c, i) => !c.cloud.note && c.label === first[i].label),
+    );
   sections.forEach((section, si) => {
     if (si > 0) y += gap * 1.5;
     if (section.title) {
@@ -170,12 +178,17 @@ export function layoutPoster(storm: Storm, measurer: GlyphMeasurer, opts: Poster
       y += 0.5 * L;
     }
     const rows = Math.ceil(section.clouds.length / columns);
+    const named = !sharedNames || si === 0;
+    // Room above the clouds for their names, or a little air under the heading.
+    const top = named ? 1.6 * L : 0.4 * L;
     for (let r = 0; r < rows; r++) {
       const inRow = section.clouds.slice(r * columns, (r + 1) * columns);
       // A short last row is centered.
       const x0 = margin + ((columns - inRow.length) * (frame.width + gap)) / 2;
       inRow.forEach(({ cloud, label }, i) => {
         const x = x0 + i * (frame.width + gap);
+        items.push({ type: 'cloud', x, y: y + top, cloud });
+        if (!named) return;
         const nameW = textWidth(label, nameSize, Boolean(section.title));
         const noteW = cloud.note ? textWidth(cloud.note, noteSize, true) : 0;
         const space = cloud.note ? 0.6 * nameSize : 0;
@@ -185,9 +198,8 @@ export function layoutPoster(storm: Storm, measurer: GlyphMeasurer, opts: Poster
         items.push({ type: 'text', x: lx, y: y + L, text: label, size: nameSize, light: sub, color: sub ? muted : ink, anchor: 'start' });
         lx += nameW + space;
         if (cloud.note) items.push({ type: 'text', x: lx, y: y + L, text: cloud.note, size: noteSize, light: true, color: muted, anchor: 'start' });
-        items.push({ type: 'cloud', x, y: y + 1.6 * L, cloud });
       });
-      y += 1.6 * L + frame.height + (r < rows - 1 ? gap : 0);
+      y += top + frame.height + (r < rows - 1 ? gap : 0);
     }
   });
 
@@ -236,17 +248,22 @@ export function layoutPoster(storm: Storm, measurer: GlyphMeasurer, opts: Poster
     }
     flush();
   }
-  if (opts.footnote) {
-    y += L;
-    lines(opts.footnote, 0.8 * L, true, muted);
-  }
   const signature = opts.signature ?? SIGNATURE;
+  const small = 0.8 * L;
+  const signatureW = signature ? textWidth(signature, small, true) : 0;
+  const footnote = opts.footnote?.trim() ?? '';
+  // A one-line footnote and the signature share a line when there is room for both.
+  const together = Boolean(footnote && signature && !footnote.includes('\n') && textWidth(footnote, small, true) + 2 * L + signatureW <= contentWidth);
+  if (footnote) {
+    y += L;
+    lines(footnote, small, true, muted);
+  }
   if (signature) {
-    const size = 0.8 * L;
-    // A line under the footnote, a little apart from it; `lines` already left 0.35 of a line.
-    y += opts.footnote ? size * 1.25 : L + size;
-    const x = margin + contentWidth - textWidth(signature, size, true);
-    items.push({ type: 'text', x: Math.max(margin, x), y, text: signature, size, light: true, color: muted, anchor: 'start' });
+    // On the footnote's line, or a line under it, a little apart; `lines` already left 0.35 of a line.
+    if (together) y -= small * 0.35;
+    else y += footnote ? small * 1.25 : L + small;
+    const x = margin + contentWidth - signatureW;
+    items.push({ type: 'text', x: Math.max(margin, x), y, text: signature, size: small, light: true, color: muted, anchor: 'start' });
   }
   return { width, height: Math.ceil(y + margin), background, cloudWidth: frame.width, cloudHeight: frame.height, items };
 }
